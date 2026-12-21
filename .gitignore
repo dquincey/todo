@@ -1,1 +1,3 @@
 /build
+/src/termbox2.h
+/src/json.hpp
