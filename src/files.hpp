@@ -1,6 +1,5 @@
 #pragma once
 #include <fstream>
-#include <filesystem>
 
 namespace files {
     inline std::ofstream log("debug.log");

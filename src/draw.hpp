@@ -12,7 +12,10 @@ namespace draw {
     const inline int middle_x() {
         return static_cast<int>(std::round(tb_width() * 0.5));
     }
-void draw_square(int x1, int y1, int x2, int y2, std::optional<std::string> title = std::nullopt);
-    void draw_week();
-    void draw_todos();
+void draw_square(int x1, int y1, int x2, int y2, int colour = TB_GREEN,
+                 std::optional<std::string> title = std::nullopt);
+void draw_week();
+void draw_todos();
+void draw_centered_bordered_text(std::string text, int y,  int square_colour = TB_GREEN,int fg = TB_DEFAULT, int bg = TB_DEFAULT);
+void draw_centered_text(std::string text, int y, int fg = TB_DEFAULT, int bg = TB_DEFAULT);
 }

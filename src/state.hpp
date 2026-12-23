@@ -3,10 +3,11 @@
 namespace state {
 
     enum state {
-        MENU
+        MENU,
+        TODO_LIST
     };
 
-    extern state current;
+    inline state current = MENU;
     void inline switch_state(state s){
         current = s;
     }

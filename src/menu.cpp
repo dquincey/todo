@@ -1,5 +1,9 @@
 #include "menu.hpp"
 #include "draw.hpp"
+#include "list.hpp"
+#include "todo.hpp"
+#include "files.hpp"
+#include <print>
 #include <algorithm>
 
 void menu::switch_to(menu *m) {
@@ -57,4 +61,32 @@ menu::menu(std::vector<std::string> new_opts, bool enable, int X, int Y, int pad
     if (enable) {
         current = this;
     }
+}
+
+void todo_menu::render(){
+
+
+
+    constexpr int base_length = 40;
+    const int start_y = static_cast<int>(draw::middle_y() - list::todo_list.size() * 3 / 2 );
+
+    draw::draw_centered_bordered_text(" TODO: ", start_y - 2, TB_DIM);
+
+    auto draw_todo = [&](int y,todo t, auto colour = TB_GREEN){
+        int x1 = static_cast<int>(draw::middle_x() - round(base_length /2.0));
+        draw::draw_square(x1 , y, x1 + base_length, y+2, colour);
+        tb_print(x1 + 1, y + 1, TB_DEFAULT, TB_DEFAULT, t.name.c_str());
+    };
+
+    if (list::todo_list.empty()){
+        draw::draw_centered_text("None!", draw::middle_y());
+    }
+    for (int i = 0; i < list::todo_list.size(); i++){
+        draw_todo(start_y + i * 3,list::todo_list[i], focus == i ? TB_YELLOW : TB_GREEN);
+    }
+}
+
+void todo_menu::change_focus(int change){
+    focus += change;
+    focus = std::clamp(focus, 0, static_cast<int>(list::todo_list.size() - 1));
 }

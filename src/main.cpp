@@ -1,4 +1,5 @@
 #include "draw.hpp"
+#include "state.hpp"
 #include "todo.hpp"
 #include <format>
 #define TB_IMPL
@@ -18,11 +19,15 @@ bool running = true;
 int main(){
     tb_init();
 
+    todo_menu todo_display;
+
+    state::current = state::MENU;
+
     menu main = menu({"Create TODO", "List TODOs","Quit"}, true, draw::middle_x(), draw::middle_y(), 10, 3);
 
     main.set_commands({
         [](){running = false; },
-        [](){running = false;},
+        [](){state::switch_state(state::TODO_LIST);},
         [](){running = false; },
     });
 
@@ -33,23 +38,46 @@ int main(){
     while(running){
         tb_clear();
 
-        menu::current->render();
+
+        switch (state::current) {
+            case state::MENU:
+                menu::current->render();
+                break;
+            case state::TODO_LIST:
+                todo_display.render();
+                break;
+        }
 
         tb_present();
 
         tb_poll_event(&ev);
 
-        if (ev.ch == 'q'){
-            break;
-        }
-        if (ev.ch == 'j'){
-            menu::current->move_focus(1);
-        }
-        if (ev.ch == 'k'){
-            menu::current->move_focus(-1);
-        }
-        if (ev.key == TB_KEY_ENTER){
-            menu::current->confirm();
+        switch (state::current) {
+            case state::MENU:
+                if (ev.ch == 'j'){
+                    menu::current->move_focus(1);
+                }
+                if (ev.ch == 'k'){
+                    menu::current->move_focus(-1);
+                }
+                if (ev.key == TB_KEY_ENTER){
+                    menu::current->confirm();
+                }
+                if (ev.ch == 'q'){
+                    running = false;
+                }
+                break;
+            case state::TODO_LIST:
+                if (ev.ch == 'j'){
+                    todo_display.change_focus(1);
+                }
+                if (ev.ch == 'k'){
+                    todo_display.change_focus(-1);
+                }
+                if (ev.ch == 'q'){
+                    state::switch_state(state::MENU);
+                }
+
         }
     }
     files::log.close();

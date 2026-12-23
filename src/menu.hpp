@@ -19,3 +19,10 @@ class menu {
         std::vector<std::string> options;
         int x1, y1, x2, y2, padding_x, padding_y;
 };
+class todo_menu {
+    public:
+        void render();
+        void change_focus(int change);
+    private:
+        int focus = 0;
+};
