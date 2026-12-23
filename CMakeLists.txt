@@ -6,4 +6,4 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
-add_executable(todo src/main.cpp src/files.cpp src/list.cpp src/reader.cpp src/ writer.cpp src/termbox2.h src/json.hpp)
+add_executable(todo src/menu.cpp src/state.hpp src/main.cpp src/draw.cpp src/todo.hpp src/files.cpp src/list.cpp src/termbox2.h src/json.hpp)

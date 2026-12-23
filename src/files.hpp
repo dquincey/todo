@@ -2,5 +2,9 @@
 #include <fstream>
 #include <filesystem>
 
-void read_file();
-void write_todo();
+namespace files {
+    inline std::ofstream log("debug.log");
+    void read_file();
+    void write_todo();
+
+}

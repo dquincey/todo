@@ -1,0 +1,60 @@
+#include "draw.hpp"
+#include "files.hpp"
+#include "termbox2.h"
+#include <array>
+#include <cmath>
+#include <optional>
+#include <print>
+#include <string>
+#include "list.hpp"
+#include "todo.hpp"
+namespace draw {
+void draw_square(int x1, int y1, int x2, int y2, std::optional<std::string> title){
+    for (int i = 0; i < x2 - x1; i++) {
+        tb_set_cell(i + x1, y1, 0x2500, TB_GREEN | TB_BOLD, TB_DEFAULT);
+        tb_set_cell(i + x1, y2, 0x2500, TB_GREEN | TB_BOLD, TB_DEFAULT);
+    }
+    for (int i = 0; i < y2 - y1; i++) {
+        tb_set_cell(x1, i + y1, 0x2502, TB_GREEN | TB_BOLD, TB_DEFAULT);
+        tb_set_cell(x2, i + y1, 0x2502, TB_GREEN | TB_BOLD, TB_DEFAULT);
+    }
+    tb_set_cell(x1, y1, 0x256D, TB_GREEN | TB_BOLD, TB_DEFAULT);
+    tb_set_cell(x2, y1, 0x256E, TB_GREEN | TB_BOLD, TB_DEFAULT);
+    tb_set_cell(x1, y2, 0x2570, TB_GREEN | TB_BOLD, TB_DEFAULT);
+    tb_set_cell(x2, y2, 0x256f, TB_GREEN | TB_BOLD, TB_DEFAULT);
+    if (title.has_value()) {
+        tb_print(x1 + 2, y1, TB_GREEN, TB_DEFAULT, title.value().c_str());
+    }
+}
+
+void draw_week(){
+    std::array<std::string, 7> days = {"Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"};
+    int longest;
+    int start_y = middle_y() - 4;
+    for (int i = 0; i < 7 ; i++){
+        int length = static_cast<int>(days[i].size());
+        if (longest < length){
+            longest = length;
+        }
+    }
+    int half_longest = round(longest/2.0);
+    for (int i = 0; i < 7 ; i++){
+        tb_print(middle_x() - half_longest, start_y + i, TB_DEFAULT | TB_BOLD, TB_DEFAULT, days[i].c_str());
+    }
+    draw_square(middle_x() - half_longest - 1, middle_y() - 5, middle_x() + half_longest + 1, middle_y() + 3, "");
+}
+void draw_todos(){
+    constexpr int base_length = 40;
+
+    auto draw_todo = [&](int y,todo t){
+        int x1 = static_cast<int>(middle_x() - round(base_length /2.0));
+        draw_square(x1 , y, x1 + base_length, y+2);
+        tb_print(x1 + 1, y + 1, TB_DEFAULT, TB_DEFAULT, t.name.c_str());
+    };
+
+    for (int i = 0; i < list::todo_list.size(); i++){
+
+        draw_todo(static_cast<int>(middle_y() - list::todo_list.size()) + i * 3,list::todo_list[i]);
+    }
+}
+} // namespace draw
