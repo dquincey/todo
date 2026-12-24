@@ -4,6 +4,7 @@
 #include <string>
 #include "termbox2.h"
 #include <cmath>
+#include <vector>
 namespace draw {
     const inline int middle_y() {
         return static_cast<int>(std::round(tb_height() * 0.5));
@@ -18,4 +19,5 @@ void draw_week();
 void draw_todos();
 void draw_centered_bordered_text(std::string text, int y,  int square_colour = TB_GREEN,int fg = TB_DEFAULT, int bg = TB_DEFAULT);
 void draw_centered_text(std::string text, int y, int fg = TB_DEFAULT, int bg = TB_DEFAULT);
+void draw_paragraph(int x,int y,std::vector<std::string> paragraph);
 }

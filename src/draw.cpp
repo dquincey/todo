@@ -66,4 +66,9 @@ void draw_centered_bordered_text(std::string text, int y,  int square_colour ,in
     draw::draw_square(text_start -1 , y - 1, text_start + text.size(), y + 1, square_colour);
     tb_print(text_start,y,fg, bg, text.c_str());
 }
+void draw_paragraph(int x, int y,std::vector<std::string> paragraph){
+    for (int i = 0; i < paragraph.size(); i++){
+        tb_print(x, y + i, TB_DEFAULT, TB_DEFAULT, paragraph[i].c_str());
+    }
+}
 } // namespace draw

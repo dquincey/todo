@@ -21,7 +21,7 @@ int main(){
 
     todo_menu todo_display;
 
-    state::current = state::MENU;
+    state::current = state::TYPING;
 
     menu main = menu({"Create TODO", "List TODOs","Quit"}, true, draw::middle_x(), draw::middle_y(), 10, 3);
 
@@ -32,6 +32,8 @@ int main(){
     });
 
     tb_event ev;
+
+    typing_box typer = typing_box(draw::middle_x(), draw::middle_y(), true);
 
     files::read_file();
 
@@ -45,6 +47,10 @@ int main(){
                 break;
             case state::TODO_LIST:
                 todo_display.render();
+                break;
+            case state::TYPING:
+                std::println(files::log, "RENDERING");
+                typing_box::current->render();
                 break;
         }
 
@@ -77,7 +83,25 @@ int main(){
                 if (ev.ch == 'q'){
                     state::switch_state(state::MENU);
                 }
-
+            case state::TYPING:
+                if (ev.key == TB_KEY_ARROW_LEFT){
+                    typing_box::current->move_cursor(-1, 0);
+                }
+                if (ev.key == TB_KEY_ARROW_RIGHT){
+                    typing_box::current->move_cursor(1, 0);
+                }
+                if (ev.key == TB_KEY_ESC){
+                    running = false;
+                }
+                else if (ev.ch != 0){
+                    typing_box::current->insert_character(ev.ch);
+                }
+                break;
+            default:
+                if (ev.ch == 'q'){
+                    running = false;
+                }
+                break;
         }
     }
     files::log.close();

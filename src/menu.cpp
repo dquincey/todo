@@ -3,8 +3,10 @@
 #include "list.hpp"
 #include "todo.hpp"
 #include "files.hpp"
+#include <execution>
 #include <print>
 #include <algorithm>
+#include <vector>
 
 void menu::switch_to(menu *m) {
     current = m;
@@ -64,9 +66,6 @@ menu::menu(std::vector<std::string> new_opts, bool enable, int X, int Y, int pad
 }
 
 void todo_menu::render(){
-
-
-
     constexpr int base_length = 40;
     const int start_y = static_cast<int>(draw::middle_y() - list::todo_list.size() * 3 / 2 );
 
@@ -89,4 +88,70 @@ void todo_menu::render(){
 void todo_menu::change_focus(int change){
     focus += change;
     focus = std::clamp(focus, 0, static_cast<int>(list::todo_list.size() - 1));
+}
+
+void todo_menu::new_todo(){
+    current = NEW_TODO;
+}
+
+
+
+void typing_box::render(){
+            std::println(files::log,"STARTING TO RENDER");
+    size_t width = 0;
+
+    for (const std::string &i : paragraph){
+        if (i.size() > width){
+            width = static_cast<int>(i.size());
+        }
+    }
+
+    size_t half_width = round(width /2.0);
+
+    size_t half_height = round(paragraph.size() /2.0);
+
+    size_t start_y = y - half_height;
+    size_t start_x = x - round(base_length /2.0);
+
+    int end_x = width > base_length ? static_cast<int>(start_x + width) : static_cast<int>(start_x + base_length);
+    draw::draw_paragraph(start_x, start_y + 1, paragraph);
+    draw::draw_square(start_x - 1, start_y,  end_x, start_y + paragraph.size() + 1);
+    tb_set_cursor(start_x + cursor_x, start_y + cursor_y + 1);
+}
+
+typing_box::typing_box(int X, int Y, bool is_enabled){
+    x = X;
+    y = Y;
+    if (is_enabled == true){
+        current = this;
+    }
+    auto get_paragraph = [&](std::string str){
+        std::vector<std::string> paragraph = {};
+        paragraph.reserve(std::count(str.begin(), str.end(), '\n') + 1);
+        size_t start = 0;
+        size_t pos = str.find('\n');
+        while (pos != std::string::npos) {
+            paragraph.emplace_back(str.substr(start, pos - start));
+            start = pos + 1;
+            pos = str.find('\n', start);
+        }
+        paragraph.emplace_back(str.substr(start));
+        if (paragraph.empty()){
+            return std::vector<std::string>{""};
+        }
+        return paragraph;
+    };
+    paragraph = get_paragraph(text);
+}
+
+void typing_box::move_cursor(int change_x, int change_y){
+    cursor_x += change_x;
+    cursor_y += change_y;
+    std::println(files::log, "cursor x: {} , cursor y: {}", cursor_x, cursor_y);
+    cursor_x = std::clamp(cursor_x, 0, static_cast<int>(paragraph[cursor_y].size() + 1));
+    // cursor_y = std::clamp(cursor_y, 0, static_cast<int>(paragraph.size()));
+}
+void typing_box::insert_character(char c){
+    paragraph[cursor_y].insert(paragraph[cursor_y].begin() + cursor_x, c);
+    move_cursor(1, 0);
 }

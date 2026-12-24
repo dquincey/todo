@@ -4,7 +4,8 @@ namespace state {
 
     enum state {
         MENU,
-        TODO_LIST
+        TODO_LIST,
+        TYPING,
     };
 
     inline state current = MENU;

@@ -6,6 +6,7 @@ using nlohmann::json;
 namespace list {
     nlohmann::json json_list = nlohmann::json::array();
     std::vector<todo> todo_list;
+
     void todos_into_json(){
         json_list.clear();
         for (todo t : todo_list){
