@@ -6,6 +6,7 @@ namespace state {
         MENU,
         TODO_LIST,
         TYPING,
+        OPTIONS,
     };
 
     inline state current = MENU;

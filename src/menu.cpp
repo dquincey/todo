@@ -1,8 +1,10 @@
 #include "menu.hpp"
 #include "draw.hpp"
 #include "list.hpp"
+#include "state.hpp"
 #include "todo.hpp"
 #include "files.hpp"
+#include <cmath>
 #include <execution>
 #include <print>
 #include <algorithm>
@@ -118,7 +120,7 @@ void typing_box::render(){
 
     int end_x = width > base_length ? static_cast<int>(start_x + width) : static_cast<int>(start_x + base_length);
     draw::draw_paragraph(start_x, start_y + 1, paragraph);
-    draw::draw_square(start_x - 1, start_y,  end_x, start_y + paragraph.size() + 1, colour);
+    draw::draw_square(start_x - 1, start_y,  end_x, start_y + paragraph.size() + 1, colour, title);
     if (typing){
         tb_set_cursor(start_x + cursor_x, start_y + cursor_y + 1);
     }
@@ -127,9 +129,10 @@ void typing_box::render(){
     }
 }
 
-typing_box::typing_box(int X, int Y, bool is_enabled, bool is_typing){
+typing_box::typing_box(int X, int Y, bool is_enabled, bool is_typing, std::string new_title){
     x = X;
     y = Y;
+    title = new_title;
     typing = is_typing;
     if (is_enabled == true){
         current = this;
@@ -211,4 +214,83 @@ void typing_box::paragraph_to_text(){
 }
 void typing_box::toggle_typing(){
     typing = !typing;
+}
+
+void option_box::render(){
+    int colour = current == this ? TB_YELLOW : TB_RED;
+
+    int current_width = current_option.length();
+    int current_half_width = round(current_option.length() /2.0);
+    int current_start_x = x - round(base_length /2.0);
+    int current_end_x;
+    if (base_length > current_width){
+        current_end_x = current_start_x + base_length;
+    }
+    else{
+        current_end_x = current_start_x + current_width;
+    }
+
+    draw::draw_square(current_start_x - 1, y - 1, current_end_x, y + 1, colour, title);
+
+    tb_print(current_start_x, y , TB_DEFAULT | TB_BOLD, TB_DEFAULT, current_option.c_str());
+    if (choosing){
+        size_t width = 0;
+
+        for (const std::string &i : options){
+            if (i.size() > width){
+                width = static_cast<int>(i.size());
+            }
+        }
+
+        size_t half_width = round(width /2.0);
+
+        size_t half_height = round(options.size() /2.0);
+
+        size_t start_y = y + 4 - half_height;
+        size_t start_x = x - round(base_length / 2.0);
+
+        int end_x = width > base_length ? static_cast<int>(start_x + width) : static_cast<int>(start_x + base_length);
+
+        for (int i = 0; i < options.size(); i++){
+            std::string copy =options[i];
+            for (int j = copy.size(); j < end_x - start_x; j++){
+                copy += " ";
+            }
+            if (focus == i){
+                tb_print(start_x, start_y + 1 + i, TB_DEFAULT | TB_REVERSE, TB_DEFAULT , copy.c_str());
+            } else{
+                tb_print(start_x , start_y + 1 + i, TB_DEFAULT, TB_DEFAULT , copy.c_str());
+            }
+
+        }
+        draw::draw_square(start_x - 1, start_y,  end_x, start_y + options.size() + 1);
+
+    }
+}
+
+void option_box::toggle(){
+    if (choosing == true){
+        current_option = options[focus];
+    }
+    choosing = !choosing;
+}
+
+option_box::option_box(int X, int Y, bool is_enabled,std::vector<std::string> opts, std::string new_title)
+{
+    x = X;
+    y = Y;
+    title = new_title;
+    options = opts;
+    current_option = options[0];
+    if (is_enabled == true){
+        current = this;
+    }
+}
+
+void option_box::change_focus(int change){
+    focus += change;
+    focus = std::clamp(focus, 0, static_cast<int>(options.size() - 1));
+}
+const std::string& option_box::get_current_option() const {
+    return current_option;
 }

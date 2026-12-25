@@ -33,9 +33,11 @@ int main(){
 
     tb_event ev;
 
-    typing_box typer = typing_box(draw::middle_x(), draw::middle_y(), true, true);
+    typing_box typer = typing_box(draw::middle_x(), draw::middle_y(), true, true, "Title");
 
     files::read_file();
+
+    option_box opts = option_box(draw::middle_x(), draw::middle_y(), true, {"1", "2", "3"}, "Priority");
 
     while(running){
         tb_clear();
@@ -52,6 +54,8 @@ int main(){
                 std::println(files::log, "RENDERING");
                 typing_box::current->render();
                 break;
+            case state::OPTIONS:
+                option_box::current->render();
         }
 
         tb_present();
@@ -96,19 +100,36 @@ int main(){
                 if (ev.key == TB_KEY_ARROW_DOWN){
                     typing_box::current->move_cursor(0, 1);
                 }
-                if (ev.key == TB_KEY_ESC){
-                    running = false;
-                }
                 if (ev.key == TB_KEY_BACKSPACE or ev.key == TB_KEY_BACKSPACE2){
                     typing_box::current->backspace();
                 }
-                if (ev.key == TB_KEY_ENTER){
+                if (ev.key == TB_KEY_ENTER && (ev.mod & TB_MOD_ALT)){
                     typing_box::current->newline();
+                }
+                if (ev.key == TB_KEY_ENTER){
+                    typing_box::current->toggle_typing();
+                }
+                if (ev.ch == 'q' and typing_box::current->is_typing() == false){
+                    running = false;
                 }
                 else if (ev.ch != 0){
                     typing_box::current->insert_character(ev.ch);
                 }
                 break;
+            case state::OPTIONS:
+                if (ev.ch == 'q'){
+                    running = false;
+                }
+                if (ev.key == TB_KEY_ENTER){
+                    option_box::current->toggle();
+                }
+                if (ev.ch == 'j' or ev.key == TB_KEY_ARROW_DOWN){
+                    option_box::current->change_focus(1);
+                }
+                if (ev.ch == 'k' or ev.key == TB_KEY_ARROW_LEFT){
+                    option_box::current->change_focus(-1);
+                }
+
             default:
                 if (ev.ch == 'q'){
                     running = false;
