@@ -96,7 +96,7 @@ void todo_menu::new_todo(){
 
 
 
-void typing_box::render(){
+void menu_box::render(){
             std::println(files::log,"STARTING TO RENDER");
     size_t width = 0;
 
@@ -119,7 +119,7 @@ void typing_box::render(){
     tb_set_cursor(start_x + cursor_x, start_y + cursor_y + 1);
 }
 
-typing_box::typing_box(int X, int Y, bool is_enabled){
+menu_box::menu_box(int X, int Y, bool is_enabled){
     x = X;
     y = Y;
     if (is_enabled == true){
@@ -144,14 +144,34 @@ typing_box::typing_box(int X, int Y, bool is_enabled){
     paragraph = get_paragraph(text);
 }
 
-void typing_box::move_cursor(int change_x, int change_y){
+void menu_box::move_cursor(int change_x, int change_y){
     cursor_x += change_x;
     cursor_y += change_y;
     std::println(files::log, "cursor x: {} , cursor y: {}", cursor_x, cursor_y);
-    cursor_x = std::clamp(cursor_x, 0, static_cast<int>(paragraph[cursor_y].size() + 1));
-    // cursor_y = std::clamp(cursor_y, 0, static_cast<int>(paragraph.size()));
+    cursor_y = std::clamp(cursor_y, 0, static_cast<int>(paragraph.size() -1 ));
+    cursor_x = std::clamp(cursor_x, 0, static_cast<int>(paragraph[cursor_y].size()));
 }
-void typing_box::insert_character(char c){
+void menu_box::insert_character(char c){
     paragraph[cursor_y].insert(paragraph[cursor_y].begin() + cursor_x, c);
     move_cursor(1, 0);
+}
+void menu_box::newline(){
+    paragraph.insert(paragraph.begin() + cursor_y + 1, paragraph[cursor_y].substr(cursor_x));
+    paragraph[cursor_y].erase(paragraph[cursor_y].begin() + cursor_x, paragraph[cursor_y].end());
+    cursor_x = 0;
+    move_cursor(0, 1);
+}
+void menu_box::backspace(){
+    if (cursor_x <= 0 and cursor_y <= 0){
+        return;
+    }
+    else if (cursor_x <= 0){
+        cursor_x = paragraph[cursor_y -1].size();
+        paragraph[cursor_y - 1] += paragraph[cursor_y].substr(0);
+        paragraph.erase(paragraph.begin() + cursor_y);
+        move_cursor(0, -1);
+        return;
+    }
+    paragraph[cursor_y].erase(paragraph[cursor_y].begin() + cursor_x - 1);
+    move_cursor(-1, 0);
 }

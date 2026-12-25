@@ -33,7 +33,7 @@ int main(){
 
     tb_event ev;
 
-    typing_box typer = typing_box(draw::middle_x(), draw::middle_y(), true);
+    menu_box typer = menu_box(draw::middle_x(), draw::middle_y(), true);
 
     files::read_file();
 
@@ -50,7 +50,7 @@ int main(){
                 break;
             case state::TYPING:
                 std::println(files::log, "RENDERING");
-                typing_box::current->render();
+                menu_box::current->render();
                 break;
         }
 
@@ -85,16 +85,28 @@ int main(){
                 }
             case state::TYPING:
                 if (ev.key == TB_KEY_ARROW_LEFT){
-                    typing_box::current->move_cursor(-1, 0);
+                    menu_box::current->move_cursor(-1, 0);
                 }
                 if (ev.key == TB_KEY_ARROW_RIGHT){
-                    typing_box::current->move_cursor(1, 0);
+                    menu_box::current->move_cursor(1, 0);
+                }
+                if (ev.key == TB_KEY_ARROW_UP){
+                    menu_box::current->move_cursor(0, -1);
+                }
+                if (ev.key == TB_KEY_ARROW_DOWN){
+                    menu_box::current->move_cursor(0, 1);
                 }
                 if (ev.key == TB_KEY_ESC){
                     running = false;
                 }
+                if (ev.key == TB_KEY_BACKSPACE or ev.key == TB_KEY_BACKSPACE2){
+                    menu_box::current->backspace();
+                }
+                if (ev.key == TB_KEY_ENTER){
+                    menu_box::current->newline();
+                }
                 else if (ev.ch != 0){
-                    typing_box::current->insert_character(ev.ch);
+                    menu_box::current->insert_character(ev.ch);
                 }
                 break;
             default:

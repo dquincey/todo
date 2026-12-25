@@ -20,17 +20,22 @@ class menu {
         int x1, y1, x2, y2, padding_x, padding_y;
 };
 
-class typing_box{
+class menu_box{
     public:
-        static inline typing_box* current;
+        enum class types {
+            TYPING,
+            OPTION,
+        };
+        static inline menu_box* current;
         static inline const int base_length = 40;
         void render();
         void move_cursor(int change_x, int change_y);
         void newline();
         void backspace();
         void insert_character(char c);
-        typing_box(int X, int Y, bool is_enabled);
+        menu_box(int X, int Y, bool is_enabled);
     private:
+        types current_type;
         int x, y, size_x, size_y, cursor_x = 0, cursor_y = 0;
         std::vector<std::string> paragraph;
         void convert_paragraph_to_string();
