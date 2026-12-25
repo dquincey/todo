@@ -6,6 +6,7 @@
 #include <execution>
 #include <print>
 #include <algorithm>
+#include <string>
 #include <vector>
 
 void menu::switch_to(menu *m) {
@@ -96,8 +97,8 @@ void todo_menu::new_todo(){
 
 
 
-void menu_box::render(){
-            std::println(files::log,"STARTING TO RENDER");
+void typing_box::render(){
+    int colour = current == this ? TB_YELLOW : TB_RED;
     size_t width = 0;
 
     for (const std::string &i : paragraph){
@@ -105,7 +106,9 @@ void menu_box::render(){
             width = static_cast<int>(i.size());
         }
     }
-
+    if (cursor_x == static_cast<int>(paragraph[cursor_y].size())){
+        width += 1;
+    }
     size_t half_width = round(width /2.0);
 
     size_t half_height = round(paragraph.size() /2.0);
@@ -115,13 +118,19 @@ void menu_box::render(){
 
     int end_x = width > base_length ? static_cast<int>(start_x + width) : static_cast<int>(start_x + base_length);
     draw::draw_paragraph(start_x, start_y + 1, paragraph);
-    draw::draw_square(start_x - 1, start_y,  end_x, start_y + paragraph.size() + 1);
-    tb_set_cursor(start_x + cursor_x, start_y + cursor_y + 1);
+    draw::draw_square(start_x - 1, start_y,  end_x, start_y + paragraph.size() + 1, colour);
+    if (typing){
+        tb_set_cursor(start_x + cursor_x, start_y + cursor_y + 1);
+    }
+    else{
+        tb_hide_cursor();
+    }
 }
 
-menu_box::menu_box(int X, int Y, bool is_enabled){
+typing_box::typing_box(int X, int Y, bool is_enabled, bool is_typing){
     x = X;
     y = Y;
+    typing = is_typing;
     if (is_enabled == true){
         current = this;
     }
@@ -144,24 +153,36 @@ menu_box::menu_box(int X, int Y, bool is_enabled){
     paragraph = get_paragraph(text);
 }
 
-void menu_box::move_cursor(int change_x, int change_y){
+void typing_box::move_cursor(int change_x, int change_y){
+    if (!typing){
+        return;
+    }
     cursor_x += change_x;
     cursor_y += change_y;
     std::println(files::log, "cursor x: {} , cursor y: {}", cursor_x, cursor_y);
     cursor_y = std::clamp(cursor_y, 0, static_cast<int>(paragraph.size() -1 ));
     cursor_x = std::clamp(cursor_x, 0, static_cast<int>(paragraph[cursor_y].size()));
 }
-void menu_box::insert_character(char c){
+void typing_box::insert_character(char c){
+    if (!typing){
+        return;
+    }
     paragraph[cursor_y].insert(paragraph[cursor_y].begin() + cursor_x, c);
     move_cursor(1, 0);
 }
-void menu_box::newline(){
+void typing_box::newline(){
+    if (!typing){
+        return;
+    }
     paragraph.insert(paragraph.begin() + cursor_y + 1, paragraph[cursor_y].substr(cursor_x));
     paragraph[cursor_y].erase(paragraph[cursor_y].begin() + cursor_x, paragraph[cursor_y].end());
     cursor_x = 0;
     move_cursor(0, 1);
 }
-void menu_box::backspace(){
+void typing_box::backspace(){
+    if (!typing){
+        return;
+    }
     if (cursor_x <= 0 and cursor_y <= 0){
         return;
     }
@@ -174,4 +195,20 @@ void menu_box::backspace(){
     }
     paragraph[cursor_y].erase(paragraph[cursor_y].begin() + cursor_x - 1);
     move_cursor(-1, 0);
+}
+std::string& typing_box::get_string(){
+    paragraph_to_text();
+    return text;
+}
+void typing_box::paragraph_to_text(){
+    text.clear();
+    for (std::string i : paragraph){
+        if (!text.empty()){
+            text+= '\n';
+        }
+        text += i;
+    }
+}
+void typing_box::toggle_typing(){
+    typing = !typing;
 }

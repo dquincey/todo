@@ -3,6 +3,7 @@
 #include <string>
 #include <functional>
 #include <optional>
+#include <vector>
 class menu {
     public:
         static inline menu* current;
@@ -20,25 +21,25 @@ class menu {
         int x1, y1, x2, y2, padding_x, padding_y;
 };
 
-class menu_box{
+class typing_box{
     public:
-        enum class types {
-            TYPING,
-            OPTION,
-        };
-        static inline menu_box* current;
-        static inline const int base_length = 40;
+        static inline typing_box* current;
+        static inline std::vector<typing_box>* current_section;
+        // static std::vector<std::vector<typing_box>> all_boxes;
         void render();
         void move_cursor(int change_x, int change_y);
         void newline();
         void backspace();
         void insert_character(char c);
-        menu_box(int X, int Y, bool is_enabled);
+        void toggle_typing();
+        std::string& get_string();
+        typing_box(int X, int Y, bool is_enabled, bool is_typing);
     private:
-        types current_type;
+        bool typing = false;
+        static inline const int base_length = 40;
         int x, y, size_x, size_y, cursor_x = 0, cursor_y = 0;
         std::vector<std::string> paragraph;
-        void convert_paragraph_to_string();
+        void paragraph_to_text();
         std::string text = "";
 };
 
