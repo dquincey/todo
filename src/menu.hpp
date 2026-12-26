@@ -1,5 +1,6 @@
 #pragma once
 
+#include "draw.hpp"
 #include <string>
 #include <functional>
 #include <optional>
@@ -23,7 +24,6 @@ class menu {
 
 class typing_box{
     public:
-        static inline typing_box* current;
         void render();
         void move_cursor(int change_x, int change_y);
         void newline();
@@ -33,6 +33,7 @@ class typing_box{
         inline bool& is_typing() { return typing;}
         std::string& get_string();
         typing_box(int X, int Y, bool is_enabled, bool is_typing, std::string new_title = "");
+        bool enabled;
     private:
         bool typing = false;
         std::string title;
@@ -45,12 +46,13 @@ class typing_box{
 
 class option_box {
     public:
-        static inline option_box* current;
         void render();
         void change_focus(int change);
         void toggle();
         const std::string& get_current_option() const;
         option_box(int X, int Y, bool is_enabled,std::vector<std::string> opts, std::string new_title = "");
+        bool enabled;
+        bool& get_open() ;
     private:
         static inline const int base_length = 40;
         std::string title;
@@ -71,5 +73,21 @@ class todo_menu {
         };
         states current;
     private:
+        int focus = 0;
+};
+
+class todo_editor{
+    public:
+        void render();
+        void change_focus(int change);
+        void handle_event(tb_event* ev);
+        void cycle_focus(int change);
+        enum states {
+            NAME_BOX,
+            URGENCY_BOX,
+        };
+    private:
+        typing_box name_box = typing_box(draw::middle_x(), draw::middle_y() - 2, true, true, "Name");
+        option_box urgency_box = option_box(draw::middle_x(), draw::middle_y() + 1, false, {"1", "2", "3"}, "Urgency");
         int focus = 0;
 };

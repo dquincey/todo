@@ -21,7 +21,7 @@ int main(){
 
     todo_menu todo_display;
 
-    state::current = state::TYPING;
+    state::current = state::EDITOR;
 
     menu main = menu({"Create TODO", "List TODOs","Quit"}, true, draw::middle_x(), draw::middle_y(), 10, 3);
 
@@ -39,6 +39,7 @@ int main(){
 
     option_box opts = option_box(draw::middle_x(), draw::middle_y(), true, {"1", "2", "3"}, "Priority");
 
+    todo_editor todo_editor_instance;
     while(running){
         tb_clear();
 
@@ -51,11 +52,12 @@ int main(){
                 todo_display.render();
                 break;
             case state::TYPING:
-                std::println(files::log, "RENDERING");
-                typing_box::current->render();
+                typer.render();
                 break;
             case state::OPTIONS:
-                option_box::current->render();
+                opts.render();
+            case state::EDITOR:
+                todo_editor_instance.render();
         }
 
         tb_present();
@@ -87,33 +89,34 @@ int main(){
                 if (ev.ch == 'q'){
                     state::switch_state(state::MENU);
                 }
+                break;
             case state::TYPING:
                 if (ev.key == TB_KEY_ARROW_LEFT){
-                    typing_box::current->move_cursor(-1, 0);
+                    typer.move_cursor(-1, 0);
                 }
                 if (ev.key == TB_KEY_ARROW_RIGHT){
-                    typing_box::current->move_cursor(1, 0);
+                    typer.move_cursor(1, 0);
                 }
                 if (ev.key == TB_KEY_ARROW_UP){
-                    typing_box::current->move_cursor(0, -1);
+                    typer.move_cursor(0, -1);
                 }
                 if (ev.key == TB_KEY_ARROW_DOWN){
-                    typing_box::current->move_cursor(0, 1);
+                    typer.move_cursor(0, 1);
                 }
                 if (ev.key == TB_KEY_BACKSPACE or ev.key == TB_KEY_BACKSPACE2){
-                    typing_box::current->backspace();
+                    typer.backspace();
                 }
                 if (ev.key == TB_KEY_ENTER && (ev.mod & TB_MOD_ALT)){
-                    typing_box::current->newline();
+                    typer.newline();
                 }
                 if (ev.key == TB_KEY_ENTER){
-                    typing_box::current->toggle_typing();
+                    typer.toggle_typing();
                 }
-                if (ev.ch == 'q' and typing_box::current->is_typing() == false){
+                if (ev.ch == 'q' and typer.is_typing() == false){
                     running = false;
                 }
                 else if (ev.ch != 0){
-                    typing_box::current->insert_character(ev.ch);
+                    typer.insert_character(ev.ch);
                 }
                 break;
             case state::OPTIONS:
@@ -121,15 +124,17 @@ int main(){
                     running = false;
                 }
                 if (ev.key == TB_KEY_ENTER){
-                    option_box::current->toggle();
+                    opts.toggle();
                 }
                 if (ev.ch == 'j' or ev.key == TB_KEY_ARROW_DOWN){
-                    option_box::current->change_focus(1);
+                    opts.change_focus(1);
                 }
                 if (ev.ch == 'k' or ev.key == TB_KEY_ARROW_LEFT){
-                    option_box::current->change_focus(-1);
+                    opts.change_focus(-1);
                 }
-
+                break;
+            case state::EDITOR:
+                todo_editor_instance.handle_event(&ev);
             default:
                 if (ev.ch == 'q'){
                     running = false;

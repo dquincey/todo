@@ -6,6 +6,7 @@
 #include "files.hpp"
 #include <cmath>
 #include <execution>
+#include <linux/limits.h>
 #include <print>
 #include <algorithm>
 #include <string>
@@ -68,39 +69,8 @@ menu::menu(std::vector<std::string> new_opts, bool enable, int X, int Y, int pad
     }
 }
 
-void todo_menu::render(){
-    constexpr int base_length = 40;
-    const int start_y = static_cast<int>(draw::middle_y() - list::todo_list.size() * 3 / 2 );
-
-    draw::draw_centered_bordered_text(" TODO: ", start_y - 2, TB_DIM);
-
-    auto draw_todo = [&](int y,todo t, auto colour = TB_GREEN){
-        int x1 = static_cast<int>(draw::middle_x() - round(base_length /2.0));
-        draw::draw_square(x1 , y, x1 + base_length, y+2, colour);
-        tb_print(x1 + 1, y + 1, TB_DEFAULT, TB_DEFAULT, t.name.c_str());
-    };
-
-    if (list::todo_list.empty()){
-        draw::draw_centered_text("None!", draw::middle_y());
-    }
-    for (int i = 0; i < list::todo_list.size(); i++){
-        draw_todo(start_y + i * 3,list::todo_list[i], focus == i ? TB_YELLOW : TB_GREEN);
-    }
-}
-
-void todo_menu::change_focus(int change){
-    focus += change;
-    focus = std::clamp(focus, 0, static_cast<int>(list::todo_list.size() - 1));
-}
-
-void todo_menu::new_todo(){
-    current = NEW_TODO;
-}
-
-
-
 void typing_box::render(){
-    int colour = current == this ? TB_YELLOW : TB_RED;
+    int colour = enabled ? TB_YELLOW : TB_GREEN;
     size_t width = 0;
 
     for (const std::string &i : paragraph){
@@ -134,9 +104,8 @@ typing_box::typing_box(int X, int Y, bool is_enabled, bool is_typing, std::strin
     y = Y;
     title = new_title;
     typing = is_typing;
-    if (is_enabled == true){
-        current = this;
-    }
+    enabled = is_enabled;
+
     auto get_paragraph = [&](std::string str){
         std::vector<std::string> paragraph = {};
         paragraph.reserve(std::count(str.begin(), str.end(), '\n') + 1);
@@ -217,7 +186,7 @@ void typing_box::toggle_typing(){
 }
 
 void option_box::render(){
-    int colour = current == this ? TB_YELLOW : TB_RED;
+    int colour = enabled ? TB_YELLOW : TB_GREEN;
 
     int current_width = current_option.length();
     int current_half_width = round(current_option.length() /2.0);
@@ -282,9 +251,7 @@ option_box::option_box(int X, int Y, bool is_enabled,std::vector<std::string> op
     title = new_title;
     options = opts;
     current_option = options[0];
-    if (is_enabled == true){
-        current = this;
-    }
+    enabled = is_enabled;
 }
 
 void option_box::change_focus(int change){
@@ -293,4 +260,141 @@ void option_box::change_focus(int change){
 }
 const std::string& option_box::get_current_option() const {
     return current_option;
+}
+
+bool& option_box::get_open() {
+    return choosing;
+}
+void todo_menu::render(){
+    constexpr int base_length = 40;
+    const int start_y = static_cast<int>(draw::middle_y() - list::todo_list.size() * 3 / 2 );
+
+    draw::draw_centered_bordered_text(" TODO: ", start_y - 2, TB_DIM);
+
+    auto draw_todo = [&](int y,todo t, auto colour = TB_GREEN){
+        int x1 = static_cast<int>(draw::middle_x() - round(base_length /2.0));
+        draw::draw_square(x1 , y, x1 + base_length, y+2, colour);
+        tb_print(x1 + 1, y + 1, TB_DEFAULT, TB_DEFAULT, t.name.c_str());
+    };
+
+    if (list::todo_list.empty()){
+        draw::draw_centered_text("None!", draw::middle_y());
+    }
+    for (int i = 0; i < list::todo_list.size(); i++){
+        draw_todo(start_y + i * 3,list::todo_list[i], focus == i ? TB_YELLOW : TB_GREEN);
+    }
+}
+
+void todo_menu::change_focus(int change){
+    focus += change;
+    focus = std::clamp(focus, 0, static_cast<int>(list::todo_list.size() - 1));
+}
+
+void todo_editor::render(){
+    urgency_box.render();
+    name_box.render();
+}
+
+void todo_editor::change_focus(int change){
+    focus += change;
+    focus = std::clamp(focus, 0, static_cast<int>(1));
+    switch(focus){
+       case NAME_BOX:
+           urgency_box.enabled = false;
+           name_box.enabled = true;
+           break;
+       case URGENCY_BOX:
+           urgency_box.enabled = true;
+           name_box.enabled = false;
+           break;
+    }
+}
+void todo_editor::cycle_focus(int change){
+    focus += change;
+    focus = (2 - (focus % 2)) % 2;
+    switch(focus){
+       case NAME_BOX:
+           urgency_box.enabled = false;
+           name_box.enabled = true;
+           break;
+       case URGENCY_BOX:
+           urgency_box.enabled = true;
+           name_box.enabled = false;
+           break;
+    }
+}
+
+void todo_editor::handle_event(tb_event *ev){
+    switch (focus) {
+        case NAME_BOX:
+            if (ev->ch == 'q' and name_box.is_typing() == false){
+                state::current = state::MENU;
+            }
+            if (ev->ch == 'j' and name_box.is_typing() == false){
+                change_focus(1);
+            }
+            if (ev->ch == 'k' and name_box.is_typing() == false){
+                change_focus(-1);
+            }
+            if (ev->key == TB_KEY_ENTER){
+                name_box.toggle_typing();
+                if (name_box.is_typing() == false){
+                    change_focus(1);
+                }
+            }
+            if (ev->key == TB_KEY_TAB){
+                cycle_focus(1);
+            }
+            if (ev->key == TB_KEY_BACKSPACE or ev->key == TB_KEY_BACKSPACE2){
+                name_box.backspace();
+            }
+            if (ev->key == TB_KEY_ARROW_LEFT){
+                name_box.move_cursor(-1, 0);
+            }
+            if (ev->key == TB_KEY_ARROW_RIGHT){
+                name_box.move_cursor(1, 0);
+            }
+            if (ev->ch != 0){
+                name_box.insert_character(ev->ch);
+            }
+            break;
+        case URGENCY_BOX:
+            if (urgency_box.get_open() == false){
+                std::println(files::log, "IT WASN'T OPEN!");
+            }
+            else {
+                std::println(files::log, "IT WAS OPEN!");
+            }
+            if (ev->key == TB_KEY_TAB){
+                cycle_focus(1);
+            }
+            if (ev->ch == 'j'){
+                if (urgency_box.get_open() == true){
+                    urgency_box.change_focus(1);
+                }
+                else {
+                    change_focus(1);
+                }
+            }
+            if (ev->ch == 'k'){
+                std::println(files::log, "I'M PRESSING K");
+                if (urgency_box.get_open() == true){
+                    urgency_box.change_focus(-1);
+                }
+                else{
+                    std::println(files::log, "I'M TRYING");
+                    change_focus(-1);
+                }
+            }
+            if (ev->key == TB_KEY_ENTER){
+                urgency_box.toggle();
+            }
+            if (ev->ch == 'q' and name_box.is_typing() == false){
+                state::current = state::MENU;
+            }
+            break;
+        default:
+            focus = 0;
+            break;
+    }
 }
