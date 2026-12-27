@@ -1,6 +1,7 @@
 #pragma once
 
 #include "draw.hpp"
+#include "todo.hpp"
 #include "state.hpp"
 #include <string>
 #include <functional>
@@ -31,7 +32,9 @@ class typing_box{
         void backspace();
         void insert_character(char c);
         void toggle_typing();
-        inline bool& is_typing() { return typing;}
+        void set_text(std::string to);
+        void clear();
+        bool& is_typing();
         std::string& get_string();
         typing_box(int X, int Y, bool is_enabled, bool is_typing, std::string new_title = "");
         bool enabled;
@@ -42,6 +45,8 @@ class typing_box{
         int x, y, cursor_x = 0, cursor_y = 0;
         std::vector<std::string> paragraph;
         void paragraph_to_text();
+        void text_to_paragraph();
+        void cursor_to_end();
         std::string text = "";
 };
 
@@ -50,13 +55,13 @@ class option_box {
         void render();
         void change_focus(int change);
         void toggle();
+        void set_current_option(std::string to);
         const std::string& get_current_option() const;
         option_box(int X, int Y, bool is_enabled,std::vector<std::string> opts, std::string new_title = "");
+        void clear();
         bool enabled;
         bool& get_open();
-        inline const int& pos_plus_height(){
-            return last_y;
-        };
+        const int& pos_plus_height();
     private:
         int last_y;
         static inline const int base_length = 40;
@@ -70,13 +75,8 @@ class todo_menu {
     public:
         void render();
         void change_focus(int change);
-        void new_todo();
-        enum states{
-            NORMAL,
-            NEW_TODO,
-            TYPING,
-        };
-        states current;
+        const todo& get_current_todo();
+        const int& get_focus();
     private:
         int focus = 0;
 };
@@ -97,21 +97,4 @@ class button {
         std::function<void()> command;
         std::string text;
         int x , y;
-};
-class todo_editor{
-    public:
-        void render();
-        void change_focus(int change);
-        void handle_event(tb_event* ev);
-        void cycle_focus(int change);
-        enum states {
-            NAME_BOX,
-            URGENCY_BOX,
-            CONFIRM_BUTTON,
-        };
-    private:
-        typing_box name_box = typing_box(draw::middle_x(), draw::middle_y() - 2, true, true, "Name");
-        option_box urgency_box = option_box(draw::middle_x(), draw::middle_y() + 1, false, {"1", "2", "3"}, "Urgency");
-        button confirm_button = button(draw::middle_x(),draw::middle_y() + 4 , " Confirm ", false, [&](){state::current = state::MENU;});
-        int focus = 0;
 };

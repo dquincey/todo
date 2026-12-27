@@ -1,5 +1,7 @@
 #include "list.hpp"
+#include "files.hpp"
 #include "json.hpp"
+#include <algorithm>
 
 using nlohmann::json;
 
@@ -27,5 +29,9 @@ namespace list {
             t.type =j["type"] ;
             todo_list.emplace_back(t);
         }
+    }
+    void sort(){
+        std::ranges::sort(todo_list, std::ranges::greater{}, &todo::urgency);
+        files::write_todo();
     }
 } // namespace list
