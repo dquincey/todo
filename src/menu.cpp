@@ -143,7 +143,6 @@ void typing_box::move_cursor(int change_x, int change_y){
     }
     cursor_x += change_x;
     cursor_y += change_y;
-    std::println(files::log, "cursor x: {} , cursor y: {}", cursor_x, cursor_y);
     cursor_y = std::clamp(cursor_y, 0, static_cast<int>(paragraph.size() -1 ));
     cursor_x = std::clamp(cursor_x, 0, static_cast<int>(paragraph[cursor_y].size()));
 }
