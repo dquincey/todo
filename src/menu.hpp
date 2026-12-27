@@ -77,6 +77,7 @@ class todo_menu {
         void change_focus(int change);
         const todo& get_current_todo();
         const int& get_focus();
+        void delete_todo();
     private:
         int focus = 0;
 };

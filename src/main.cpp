@@ -86,6 +86,9 @@ int main(){
                 if (ev.ch == 'q'){
                     state::switch_state(state::MENU);
                 }
+                if (ev.key == TB_KEY_BACKSPACE or ev.key == TB_KEY_BACKSPACE2){
+                    todo_display.delete_todo();
+                }
                 if (ev.key == TB_KEY_ENTER){
                     editor.start_editor(todo_display.get_focus());
                 }

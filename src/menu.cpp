@@ -321,7 +321,12 @@ void todo_menu::render(){
 
 void todo_menu::change_focus(int change){
     focus += change;
-    focus = std::clamp(focus, 0, static_cast<int>(list::todo_list.size() - 1));
+    if (list::todo_list.empty()){
+        focus = 0;
+    }
+    else {
+        focus = std::clamp(focus, 0, static_cast<int>(list::todo_list.size() - 1));
+    }
 }
 const todo& todo_menu::get_current_todo(){
     return list::todo_list[focus];
@@ -329,6 +334,12 @@ const todo& todo_menu::get_current_todo(){
 
 const int& todo_menu::get_focus(){
     return focus;
+}
+
+void todo_menu::delete_todo(){
+    list::todo_list.erase(list::todo_list.begin() + focus);
+    files::write_todo();
+    change_focus(-1);
 }
 void button::render(){
     auto colour = TB_GREEN;
