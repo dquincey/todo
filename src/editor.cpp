@@ -93,11 +93,11 @@ void todo_editor::handle_event(tb_event *ev){
                     change_focus(1);
                 }
             }
-            if (ev->key == TB_KEY_ESC and urgency_box.get_open() == true){
-                urgency_box.toggle();
-            }
             if (ev->key == TB_KEY_ESC and urgency_box.get_open() == false){
                 state::current = state::MENU;
+            }
+            if (ev->key == TB_KEY_ESC and urgency_box.get_open() == true){
+                urgency_box.get_open() = false;
             }
             if (ev->ch == 'q' and name_box.is_typing() == false){
                 state::current = state::MENU;
@@ -119,6 +119,9 @@ void todo_editor::handle_event(tb_event *ev){
             }
             if (ev->key == TB_KEY_ENTER){
                 confirm_button.confirm();
+            }
+            if (ev->key == TB_KEY_ESC and urgency_box.get_open() == false){
+                state::current = state::MENU;
             }
             break;
         default:

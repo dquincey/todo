@@ -256,6 +256,12 @@ void option_box::render(){
 void option_box::clear(){focus = 0; choosing = false; current_option = options[focus];}
 
 const int& option_box::pos_plus_height(){
+    if (choosing){
+        last_y = y + 4 - round(options.size() /2.0) + options.size() + 1;
+    }
+    else {
+        last_y = y + 1;
+    }
     return last_y;
 };
 

@@ -92,6 +92,9 @@ int main(){
                 if (ev.key == TB_KEY_ENTER){
                     editor.start_editor(todo_display.get_focus());
                 }
+                if (ev.key == TB_KEY_ESC){
+                    state::switch_state(state::MENU);
+                }
                 break;
             case state::EDITOR:
                 editor.handle_event(&ev);
