@@ -135,6 +135,7 @@ int main(){
                 break;
             case state::EDITOR:
                 todo_editor_instance.handle_event(&ev);
+                break;
             default:
                 if (ev.ch == 'q'){
                     running = false;

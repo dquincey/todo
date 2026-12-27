@@ -242,12 +242,19 @@ void option_box::toggle(){
         current_option = options[focus];
     }
     choosing = !choosing;
+    if (choosing){
+        last_y = y + 4 - round(options.size() /2.0) + options.size() + 1;
+    }
+    else {
+        last_y = y + 1;
+    }
 }
 
 option_box::option_box(int X, int Y, bool is_enabled,std::vector<std::string> opts, std::string new_title)
 {
     x = X;
     y = Y;
+    last_y = y + 1;
     title = new_title;
     options = opts;
     current_option = options[0];
@@ -291,35 +298,54 @@ void todo_menu::change_focus(int change){
 }
 
 void todo_editor::render(){
+    draw::draw_centered_bordered_text("EDIT", draw::middle_y() - 5, TB_DEFAULT | TB_DIM);
     urgency_box.render();
     name_box.render();
+    confirm_button.set_position(draw::middle_x(), urgency_box.pos_plus_height() + 2);
+    confirm_button.render();
 }
 
 void todo_editor::change_focus(int change){
+    std::println(files::log, "focus changing : {}, focus is: {}",change, focus);
     focus += change;
-    focus = std::clamp(focus, 0, static_cast<int>(1));
+    focus = std::clamp(focus, 0, 2);
+    std::println(files::log, "focus becomes: {}", focus);
     switch(focus){
        case NAME_BOX:
-           urgency_box.enabled = false;
            name_box.enabled = true;
+           urgency_box.enabled = false;
+           confirm_button.enabled = false;
            break;
        case URGENCY_BOX:
-           urgency_box.enabled = true;
            name_box.enabled = false;
+           urgency_box.enabled = true;
+           confirm_button.enabled = false;
+           break;
+       case CONFIRM_BUTTON:
+           name_box.enabled = false;
+           urgency_box.enabled = false;
+           confirm_button.enabled = true;
            break;
     }
 }
 void todo_editor::cycle_focus(int change){
     focus += change;
-    focus = (2 - (focus % 2)) % 2;
+    focus = (3 - (focus % 3)) % 3;
     switch(focus){
        case NAME_BOX:
-           urgency_box.enabled = false;
            name_box.enabled = true;
+           urgency_box.enabled = false;
+           confirm_button.enabled = false;
            break;
        case URGENCY_BOX:
-           urgency_box.enabled = true;
            name_box.enabled = false;
+           urgency_box.enabled = true;
+           confirm_button.enabled = false;
+           break;
+       case CONFIRM_BUTTON:
+           name_box.enabled = false;
+           urgency_box.enabled = false;
+           confirm_button.enabled = true;
            break;
     }
 }
@@ -332,6 +358,12 @@ void todo_editor::handle_event(tb_event *ev){
             }
             if (ev->ch == 'j' and name_box.is_typing() == false){
                 change_focus(1);
+            }
+            if (ev->key == TB_KEY_ESC and name_box.is_typing() == false){
+                state::current = state::MENU;
+            }
+            if (ev->key == TB_KEY_ESC and name_box.is_typing()){
+                name_box.toggle_typing();
             }
             if (ev->ch == 'k' and name_box.is_typing() == false){
                 change_focus(-1);
@@ -388,13 +420,69 @@ void todo_editor::handle_event(tb_event *ev){
             }
             if (ev->key == TB_KEY_ENTER){
                 urgency_box.toggle();
+                if (urgency_box.get_open() == false){
+                    change_focus(1);
+                }
+            }
+            if (ev->key == TB_KEY_ESC and urgency_box.get_open() == true){
+                urgency_box.toggle();
+            }
+            if (ev->key == TB_KEY_ESC and urgency_box.get_open() == false){
+                state::current = state::MENU;
             }
             if (ev->ch == 'q' and name_box.is_typing() == false){
                 state::current = state::MENU;
+            }
+            break;
+
+        case CONFIRM_BUTTON:
+            if (ev->ch == 'q'){
+                state::current = state::MENU;
+            }
+            if (ev->ch == 'j' or ev->key == TB_KEY_ARROW_DOWN){
+                change_focus(1);
+            }
+            if (ev->ch == 'k' or ev->key == TB_KEY_ARROW_UP){
+                change_focus(-1);
+            }
+            if (ev->key == TB_KEY_ENTER){
+                confirm_button.confirm();
             }
             break;
         default:
             focus = 0;
             break;
     }
+}
+
+void button::render(){
+    auto colour = TB_GREEN;
+    if (enabled){
+        colour = TB_YELLOW;
+    }
+    int text_start_x = x - round(text.size() / 2.0) + 1;
+    int text_end_x = text_start_x + text.size() -1;
+    draw::draw_square(text_start_x - 1, y - 1, text_end_x + 1, y + 1, colour);
+    tb_print(text_start_x, y, TB_DEFAULT | TB_BOLD, TB_DEFAULT, text.c_str());
+}
+void button::confirm(){
+    command();
+}
+
+button::button(int X, int Y, std::string title, bool is_enabled){
+    x = X;
+    y = Y;
+    text = title;
+    enabled = is_enabled;
+}
+
+button::button(int X, int Y, std::string title, bool is_enabled, std::function<void()> function){
+    x = X;
+    y = Y;
+    text = title;
+    enabled = is_enabled;
+    command = function;
+}
+void button::set_command(std::function<void()> function){
+    command = function;
 }

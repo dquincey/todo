@@ -1,6 +1,7 @@
 #pragma once
 
 #include "draw.hpp"
+#include "state.hpp"
 #include <string>
 #include <functional>
 #include <optional>
@@ -52,8 +53,12 @@ class option_box {
         const std::string& get_current_option() const;
         option_box(int X, int Y, bool is_enabled,std::vector<std::string> opts, std::string new_title = "");
         bool enabled;
-        bool& get_open() ;
+        bool& get_open();
+        inline const int& pos_plus_height(){
+            return last_y;
+        };
     private:
+        int last_y;
         static inline const int base_length = 40;
         std::string title;
         std::string current_option;
@@ -76,6 +81,23 @@ class todo_menu {
         int focus = 0;
 };
 
+class button {
+    public:
+        void render();
+        void confirm();
+        void set_command(std::function<void()> function);
+        inline void set_position(const int& X, const int& Y){
+            x = X;
+            y = Y;
+        }
+        button(int X, int Y, std::string title, bool is_enabled);
+        button(int X, int Y, std::string title, bool is_enabled, std::function<void()> function);
+        bool enabled = false;
+    private:
+        std::function<void()> command;
+        std::string text;
+        int x , y;
+};
 class todo_editor{
     public:
         void render();
@@ -85,9 +107,11 @@ class todo_editor{
         enum states {
             NAME_BOX,
             URGENCY_BOX,
+            CONFIRM_BUTTON,
         };
     private:
         typing_box name_box = typing_box(draw::middle_x(), draw::middle_y() - 2, true, true, "Name");
         option_box urgency_box = option_box(draw::middle_x(), draw::middle_y() + 1, false, {"1", "2", "3"}, "Urgency");
+        button confirm_button = button(draw::middle_x(),draw::middle_y() + 4 , " Confirm ", false, [&](){state::current = state::MENU;});
         int focus = 0;
 };
