@@ -3,6 +3,7 @@ A (really) simple todo list where you can _add to_ and _remove from_ (and edit) 
 Made this basically because I suck at writing emacs lisp to tolerate org-agenda so I'm making my own one without checking out any other options!
 
 ## Some basic usage instructions
+
 Basically, use **q** and **ENTER** and **j/k** or the arrow keys to navigate around the menu. When it comes to writing new todos (there's a menu option for that)
 you will be able to use these same controls (and also **TAB**) to do that.
 
@@ -42,6 +43,8 @@ _This will only work with linux_
 -    Open the terminal
 -    Then you can run `cd ~/Downloads/` To get into the downloads
 -    Run `chmod +x todo`
+
+**BEFORE STARTING IT** make sure to create a **todo.json** file in the same directory as the executable and put empty square brackets inside. _[]_ or else it'll crash before starting.
 
 You can now run it with `./todo`
 
