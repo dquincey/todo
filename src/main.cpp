@@ -12,6 +12,7 @@
 #include "draw.hpp"
 #include "menu.hpp"
 #include "editor.hpp"
+#include "calendar.hpp"
 
 using nlohmann::json;
 
@@ -25,7 +26,7 @@ int main(){
 
     todo_menu todo_display;
 
-    state::current = state::MENU;
+    state::current = state::CALENDAR;
 
     todo_editor editor;
 
@@ -36,6 +37,8 @@ int main(){
         [](){state::switch_state(state::TODO_LIST);},
         [](){running = false; },
     });
+
+    calendar cal;
 
     tb_event ev;
 
@@ -56,6 +59,8 @@ int main(){
             case state::EDITOR:
                 editor.render();
                 break;
+            case state::CALENDAR:
+                cal.render();
             default:
                 break;
         }
@@ -102,6 +107,10 @@ int main(){
             case state::EDITOR:
                 editor.handle_event(&ev);
                 break;
+            case state::CALENDAR:
+                if (ev.ch == 'q'){
+                    running = false;
+                }
             default:
                 if (ev.ch == 'q'){
                     running = false;

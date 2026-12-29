@@ -1,4 +1,5 @@
 #pragma once
+#include <chrono>
 #include <optional>
 #include <string>
 enum class todo_types {
@@ -11,5 +12,12 @@ struct todo {
     int urgency;
     std::string name;
     todo_types type;
-    std::optional<std::string> date;
+    std::optional<std::chrono::system_clock::time_point> date;
+    bool inline is_overdue(){
+        if (!date.has_value()) return false;
+
+        auto now = std::chrono::system_clock::now();
+
+        return now > date;
+    }
 };

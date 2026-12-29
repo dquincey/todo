@@ -8,9 +8,10 @@
 #include <string>
 #include <variant>
 #include "list.hpp"
+#include "time.hpp"
 #include "todo.hpp"
 namespace draw {
-void draw_square(int x1, int y1, int x2, int y2, int colour, std::optional<std::string> title){
+void draw_square(int x1, int y1, int x2, int y2, int colour, std::optional<std::string> title, int title_colour, bool centered){
     for (int i = 0; i < x2 - x1; i++) {
         tb_set_cell(i + x1, y1, 0x2500, colour | TB_BOLD, TB_DEFAULT);
         tb_set_cell(i + x1, y2, 0x2500, colour | TB_BOLD, TB_DEFAULT);
@@ -24,26 +25,17 @@ void draw_square(int x1, int y1, int x2, int y2, int colour, std::optional<std::
     tb_set_cell(x1, y2, 0x2570, colour | TB_BOLD, TB_DEFAULT);
     tb_set_cell(x2, y2, 0x256f, colour | TB_BOLD, TB_DEFAULT);
     if (title.has_value()) {
-        tb_print(x1 + 2, y1, colour, TB_DEFAULT, title.value().c_str());
+        if (centered == true){
+            int center = round((x1 + x2) / 2.0);
+            int half_title = round(title.value().length() / 2.0);
+            tb_print(center - half_title, y1, title_colour, TB_DEFAULT, title.value().c_str());
+        }
+        else{
+            tb_print(x1 + 2, y1, title_colour, TB_DEFAULT, title.value().c_str());
+        }
     }
 }
 
-void draw_week(){
-    std::array<std::string, 7> days = {"Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"};
-    int longest;
-    int start_y = middle_y() - 4;
-    for (int i = 0; i < 7 ; i++){
-        int length = static_cast<int>(days[i].size());
-        if (longest < length){
-            longest = length;
-        }
-    }
-    int half_longest = round(longest/2.0);
-    for (int i = 0; i < 7 ; i++){
-        tb_print(middle_x() - half_longest, start_y + i, TB_DEFAULT | TB_BOLD, TB_DEFAULT, days[i].c_str());
-    }
-    draw_square(middle_x() - half_longest - 1, middle_y() - 5, middle_x() + half_longest + 1, middle_y() + 3,TB_GREEN );
-}
 void draw_todos(){
     constexpr int base_length = 40;
 
@@ -70,5 +62,26 @@ void draw_paragraph(int x, int y,std::vector<std::string> paragraph){
     for (int i = 0; i < paragraph.size(); i++){
         tb_print(x, y + i, TB_DEFAULT, TB_DEFAULT, paragraph[i].c_str());
     }
+}
+void draw_week(){
+    std::array<std::string, 7> days = {"Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"};
+    int longest = 0;
+    int start_y = middle_y() - 4;
+    for (int i = 0; i < 7 ; i++){
+        int length = static_cast<int>(days[i].size());
+        std::println(files::log, "longest = {}, length = {}", longest, length);
+        if (longest < length){
+            longest = length;
+        }
+    }
+    int half_longest = round(longest/2.0);
+    for (int i = 0; i < 7 ; i++){
+        auto colour = TB_DEFAULT;
+        if (Time::current_day() -1 == i){
+            colour = TB_RED;
+        }
+        tb_print(middle_x() - half_longest, start_y + i, colour | TB_BOLD, TB_DEFAULT, days[i].c_str());
+    }
+    draw_square(middle_x() - half_longest - 1, middle_y() - 5, middle_x() + half_longest + 1, middle_y() + 3,TB_GREEN );
 }
 } // namespace draw
