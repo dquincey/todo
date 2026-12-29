@@ -5,4 +5,6 @@
 
 namespace Time {
     int current_day();
+    std::string to_string(const std::chrono::system_clock::time_point& tp);
+    auto from_string(const std::string& str);
 }

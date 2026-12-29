@@ -1,11 +1,14 @@
 #include "calendar.hpp"
 #include "draw.hpp"
 #include <chrono>
+#include <print>
 #include "time.hpp"
+#include "files.hpp"
 
 
 void calendar::render(){
-    draw::draw_centered_text("Date", 1, TB_DEFAULT | TB_DIM, TB_DEFAULT);
+    std::println(files::log, "now: {}", Time::to_string(std::chrono::system_clock::now()));
+    draw::draw_centered_text(Time::to_string(std::chrono::system_clock::now()), 1, TB_DEFAULT | TB_DIM, TB_DEFAULT);
     std::array<std::string, 7> days =
         {"Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"};
 

@@ -67,7 +67,7 @@ int main(){
 
         tb_present();
 
-        tb_poll_event(&ev);
+        tb_peek_event(&ev, 50);
 
         switch (state::current) {
             case state::MENU:
