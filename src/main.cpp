@@ -18,6 +18,9 @@ using nlohmann::json;
 bool running = true;
 
 int main(){
+    files::create_file();
+
+
     tb_init();
 
     todo_menu todo_display;
