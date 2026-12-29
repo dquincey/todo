@@ -32,7 +32,12 @@ void calendar::render(){
     for (int i = 0; i < list::period_list.size(); i++){
         int start = Time::day_from_date(list::period_list[i].start);
         int end = Time::day_from_date(list::period_list[i].end);
-        draw::draw_line_with_text(middles[start], middles[end], draw::middle_y() - 2 - i * 2, TB_RED,
-            list::period_list[i].name, TB_RED);
+        draw::draw_line_with_text(
+            middles[start],
+            middles[end],
+            draw::middle_y() - 2 - i * 2,
+            list::period_list[i].colour,
+            list::period_list[i].name, list::period_list[i].colour
+        );
     }
 }

@@ -5,6 +5,7 @@
 #include <cmath>
 #include <optional>
 #include <print>
+#include <random>
 #include <string>
 #include <variant>
 #include "list.hpp"
@@ -95,5 +96,21 @@ void draw_line_with_text(int x1, int x2, int y, int colour, std::string text, in
     int half_title = round(text.length() / 2.0);
     tb_print(center - half_title, y, text_colour | TB_BOLD, TB_DEFAULT, std::format(" {} ", text).c_str());
 
+}
+uintattr_t random_color(const std::vector<uintattr_t>& exclude) {
+    static std::random_device rd;
+    static std::mt19937 gen(rd());
+    static std::uniform_int_distribution<int> dist(1,8);
+    static uintattr_t last = 0;
+    uintattr_t colour;
+
+    do {
+        colour = dist(gen);
+    } while (colour == last or std::find(exclude.begin(), exclude.end(), colour) != exclude.end());
+
+
+
+    last = colour;
+    return colour;
 }
 } // namespace draw

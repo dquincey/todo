@@ -1,4 +1,5 @@
 #pragma once
+#include "draw.hpp"
 #include <chrono>
 #include <optional>
 #include <string>
@@ -27,4 +28,5 @@ struct period {
     std::string name;
     std::chrono::system_clock::time_point start;
     std::chrono::system_clock::time_point end;
+    int colour = draw::random_color({TB_GREEN, TB_BLACK, TB_WHITE});
 };

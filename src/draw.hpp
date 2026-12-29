@@ -21,4 +21,5 @@ void draw_centered_bordered_text(std::string text, int y,  int square_colour = T
 void draw_centered_text(std::string text, int y, int fg = TB_DEFAULT, int bg = TB_DEFAULT);
 void draw_paragraph(int x,int y,std::vector<std::string> paragraph);
 void draw_line_with_text(int x1, int x2, int y, int colour, std::string text, int text_colour);
+uintattr_t random_color(const std::vector<uintattr_t>& exclude);
 }
