@@ -2,6 +2,7 @@
 #include <chrono>
 #include <optional>
 #include <string>
+#include <chrono>
 enum class todo_types {
     TODO,
     ROUTINE,
@@ -20,4 +21,10 @@ struct todo {
 
         return now > date;
     }
+};
+
+struct period {
+    std::string name;
+    std::chrono::system_clock::time_point start;
+    std::chrono::system_clock::time_point end;
 };

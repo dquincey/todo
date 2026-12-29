@@ -1,6 +1,7 @@
 #include "list.hpp"
 #include "files.hpp"
 #include "json.hpp"
+#include "todo.hpp"
 #include <algorithm>
 
 using nlohmann::json;
@@ -8,7 +9,7 @@ using nlohmann::json;
 namespace list {
     nlohmann::json json_list = nlohmann::json::array();
     std::vector<todo> todo_list;
-
+    std::vector<period> period_list;
     void todos_into_json(){
         json_list.clear();
         for (todo t : todo_list){

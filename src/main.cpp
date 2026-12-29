@@ -1,6 +1,7 @@
 #include "draw.hpp"
 #include "state.hpp"
 #include "todo.hpp"
+#include <chrono>
 #include <format>
 #define TB_IMPL
 #include "termbox2.h"
@@ -21,6 +22,16 @@ bool running = true;
 int main(){
     files::create_file();
 
+    period p1;
+    p1.name = "school innit";
+    p1.start = std::chrono::system_clock::now();
+    p1.end = p1.start + std::chrono::days(2);
+    list::period_list.emplace_back(p1);
+    period p2;
+    p2.name = "something else";
+    p2.start = std::chrono::system_clock::now() - std::chrono::days(1);
+    p2.end = p2.start + std::chrono::days(5);
+    list::period_list.emplace_back(p2);
 
     tb_init();
 

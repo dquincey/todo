@@ -84,4 +84,16 @@ void draw_week(){
     }
     draw_square(middle_x() - half_longest - 1, middle_y() - 5, middle_x() + half_longest + 1, middle_y() + 3,TB_GREEN );
 }
+void draw_line_with_text(int x1, int x2, int y, int colour, std::string text, int text_colour){
+
+    tb_set_cell(x1, y, 0x25CF, colour, TB_DEFAULT);
+    tb_set_cell(x2, y, 0x25CF, colour, TB_DEFAULT);
+    for (int i = x1 + 1;i < x2; i++){
+        tb_set_cell(i, y, 0x2501, colour , TB_DEFAULT);
+    }
+    int center = round((x1 + x2) / 2.0);
+    int half_title = round(text.length() / 2.0);
+    tb_print(center - half_title, y, text_colour | TB_BOLD, TB_DEFAULT, std::format(" {} ", text).c_str());
+
+}
 } // namespace draw

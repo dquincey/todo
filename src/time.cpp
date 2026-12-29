@@ -12,7 +12,13 @@ namespace Time {
         auto local_now = std::chrono::zoned_time{std::chrono::current_zone(), now}.get_local_time();
         std::chrono::weekday local_wd{std::chrono::floor<std::chrono::days>(local_now)};
 
-        return static_cast<int>(local_wd.iso_encoding());
+        return static_cast<int>(local_wd.iso_encoding()) - 1;
+    }
+    int day_from_date(std::chrono::system_clock::time_point tp){
+        auto local_date = std::chrono::zoned_time{std::chrono::current_zone(), tp}.get_local_time();
+        std::chrono::weekday local_wd{std::chrono::floor<std::chrono::days>(local_date)};
+
+        return static_cast<int>(local_wd.iso_encoding()) - 1;
     }
 
     std::string to_string(const std::chrono::system_clock::time_point& tp){
