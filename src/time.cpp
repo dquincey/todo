@@ -40,7 +40,14 @@ namespace Time {
 
     std::string to_string(const std::chrono::system_clock::time_point& tp){
         auto rounded = std::chrono::floor<std::chrono::seconds>(tp);
-        return std::format("{:%d-%m-%Y %H:%M:%S}", rounded);
+        std::chrono::zoned_time local{std::chrono::current_zone(), rounded};
+        return std::format("{:%d-%m-%Y %H:%M:%S}", local);
+    }
+
+    std::string to_string_time(const std::chrono::system_clock::time_point& tp){
+        auto rounded = std::chrono::floor<std::chrono::minutes>(tp);
+        std::chrono::zoned_time local{std::chrono::current_zone(), rounded};
+        return std::format("{:%H:%M}", local);
     }
 
     auto from_string(const std::string& str){

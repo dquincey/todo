@@ -1,11 +1,13 @@
 #include "calendar.hpp"
 #include "draw.hpp"
+#include <algorithm>
 #include <chrono>
 #include <print>
 #include "time.hpp"
 #include "files.hpp"
 #include "todo.hpp"
 #include "list.hpp"
+#include "algorithm"
 
 
 void calendar::render(){
@@ -17,27 +19,64 @@ void calendar::render(){
 
     std::array<int,7> middles;
 
+
+    //Put the todos into the weeks
     std::array<std::vector<todo*>, 7> week_todos;
     for (size_t i = 0; i < list::todo_list.size(); i++){
-        if (list::todo_list[i].date.has_value()){
-            int day = Time::day_from_date(list::todo_list[i].date.value());
+        if (list::todo_list[i].start_time.has_value()){
+            int day = Time::day_from_date(list::todo_list[i].start_time.value());
             week_todos[day].emplace_back(&list::todo_list[i]);
-            std::println(files::log, "name: {}", list::todo_list[i].name);
+        }
+        else if (list::todo_list[i].start_time.has_value()){
+            int day = Time::day_from_date(list::todo_list[i].start_time.value());
+            week_todos[day].emplace_back(&list::todo_list[i]);
         }
     }
+    // Sort the todos in time
+    for (size_t i = 0; i < week_todos.size(); i++){
+        std::sort(week_todos[i].begin(), week_todos[i].end(),
+            [&](todo* a, todo* b){
+                return (a->start_time < b->start_time);
+            });
+    }
 
+
+    // Render the days
     for (int i = 0; i < 7; i++){
         int x1 = 1 + i*day_distance;
+
         int x2 = i == 6 ? tb_width() - 1 :1 + i*day_distance + day_distance - 1;
+
         middles[i] = round((x1 + x2) /2.0);
+
         auto colour = TB_GREEN | TB_BOLD ;
+
+        //Decide the the colour for today
         if (Time::current_day() == i){
             colour = TB_RED | TB_BOLD;
         }
+
+        // Render the day
         draw::draw_square(x1, draw::middle_y(), x2,
             tb_height() - 1, TB_GREEN, days[i], colour ,true);
+
+        // Render the todos
         for (size_t j = 0; j < week_todos[i].size(); j++){
-            tb_print(x1 + 1 , draw::middle_y() + 1+ j, TB_DEFAULT |TB_BOLD, TB_DEFAULT, week_todos[i][j]->name.c_str());
+            int top = draw::middle_y() + 1+ j;
+            // int bottom = draw::middle_y() + 1+ j * 6 +6;
+            const int offset = 2;
+            std::string start_time = Time::to_string_time(week_todos[i][j]->start_time.value());
+            if (week_todos[i][j]->start_time.has_value()){
+
+            tb_set_cell(x1 + 1, top, 0x25CF, TB_DEFAULT, TB_DEFAULT);
+            tb_print(
+                x1 + offset + 1,
+                top,
+                TB_DEFAULT,
+                TB_DEFAULT,
+                std::format("{} {}", start_time, week_todos[i][j]->name).c_str()
+            );
+            }
         }
     }
 

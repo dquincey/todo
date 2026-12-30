@@ -97,6 +97,17 @@ void draw_line_with_text(int x1, int x2, int y, int colour, std::string text, in
     tb_print(center - half_title, y, text_colour | TB_BOLD, TB_DEFAULT, std::format(" {} ", text).c_str());
 
 }
+void draw_vertical_line_with_text(int top, int bottom, int x, int colour, std::string text, int text_colour, int offset){
+    for (int i = top + 1;i < bottom; i++){
+        tb_set_cell(x, i, 0x2503, colour , TB_DEFAULT);
+    }
+
+    tb_set_cell(x, top, 0x25CF, colour, TB_DEFAULT);
+    tb_set_cell(x, bottom, 0x25CF, colour, TB_DEFAULT);
+    int center = round((top + bottom) / 2.0);
+    int half_title = round(text.length() / 2.0);
+    tb_print(x + offset,center, text_colour | TB_BOLD, TB_DEFAULT, text.c_str());
+}
 uintattr_t random_color(const std::vector<uintattr_t>& exclude) {
     static std::random_device rd;
     static std::mt19937 gen(rd());

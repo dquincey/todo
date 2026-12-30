@@ -14,13 +14,14 @@ struct todo {
     int urgency;
     std::string name;
     todo_types type;
-    std::optional<std::chrono::system_clock::time_point> date;
+    std::optional<std::chrono::system_clock::time_point> start_time;
+    std::optional<std::chrono::system_clock::time_point> end_time;
     bool inline is_overdue(){
-        if (!date.has_value()) return false;
+        if (!start_time.has_value()) return false;
 
         auto now = std::chrono::system_clock::now();
 
-        return now > date;
+        return now > start_time;
     }
 };
 
