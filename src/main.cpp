@@ -32,6 +32,7 @@ int main(){
     p2.start = std::chrono::system_clock::now() - std::chrono::days(4);
     p2.end = p2.start + std::chrono::days(5);
     list::period_list.emplace_back(p2);
+
     tb_set_output_mode(TB_OUTPUT_NORMAL);
 
     tb_init();
@@ -57,6 +58,18 @@ int main(){
 
     files::read_file();
 
+    todo t1;
+    t1.date = std::chrono::system_clock::now();
+    t1.name = "Play videogames";
+    list::todo_list.emplace_back(t1);
+    todo t3;
+    t3.date = std::chrono::system_clock::now();
+    t3.name = "Kill someone";
+    list::todo_list.emplace_back(t3);
+    todo t2;
+    t2.date = std::chrono::system_clock::now() - std::chrono::days(2);
+    t2.name = "Don't go outside";
+    list::todo_list.emplace_back(t2);
 
     while(running){
         tb_clear();

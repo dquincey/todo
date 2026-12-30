@@ -17,8 +17,17 @@ void calendar::render(){
 
     std::array<int,7> middles;
 
+    std::array<std::vector<todo*>, 7> week_todos;
+    for (size_t i = 0; i < list::todo_list.size(); i++){
+        if (list::todo_list[i].date.has_value()){
+            int day = Time::day_from_date(list::todo_list[i].date.value());
+            week_todos[day].emplace_back(&list::todo_list[i]);
+            std::println(files::log, "name: {}", list::todo_list[i].name);
+        }
+    }
+
     for (int i = 0; i < 7; i++){
-        int x1 = 1 + i*day_distance ;
+        int x1 = 1 + i*day_distance;
         int x2 = i == 6 ? tb_width() - 1 :1 + i*day_distance + day_distance - 1;
         middles[i] = round((x1 + x2) /2.0);
         auto colour = TB_GREEN | TB_BOLD ;
@@ -27,6 +36,9 @@ void calendar::render(){
         }
         draw::draw_square(x1, draw::middle_y(), x2,
             tb_height() - 1, TB_GREEN, days[i], colour ,true);
+        for (size_t j = 0; j < week_todos[i].size(); j++){
+            tb_print(x1 + 1 , draw::middle_y() + 1+ j, TB_DEFAULT |TB_BOLD, TB_DEFAULT, week_todos[i][j]->name.c_str());
+        }
     }
 
     for (int i = 0; i < list::period_list.size(); i++){
