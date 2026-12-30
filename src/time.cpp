@@ -14,11 +14,28 @@ namespace Time {
 
         return static_cast<int>(local_wd.iso_encoding()) - 1;
     }
+
     int day_from_date(std::chrono::system_clock::time_point tp){
         auto local_date = std::chrono::zoned_time{std::chrono::current_zone(), tp}.get_local_time();
         std::chrono::weekday local_wd{std::chrono::floor<std::chrono::days>(local_date)};
 
         return static_cast<int>(local_wd.iso_encoding()) - 1;
+    }
+
+    bool is_in_current_week(std::chrono::system_clock::time_point tp) {
+        using namespace std::chrono;
+
+        const auto* tz = current_zone();
+        auto local_now = zoned_time{tz, system_clock::now()}.get_local_time();
+        auto local_tp  = zoned_time{tz, tp}.get_local_time();
+
+        auto day_now = floor<days>(local_now);
+        auto day_tp  = floor<days>(local_tp);
+
+        auto monday_now = day_now - (weekday{day_now} - Monday);
+        auto monday_tp  = day_tp  - (weekday{day_tp} - Monday);
+
+        return monday_now == monday_tp;
     }
 
     std::string to_string(const std::chrono::system_clock::time_point& tp){

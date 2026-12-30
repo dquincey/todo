@@ -25,11 +25,11 @@ int main(){
     period p1;
     p1.name = "school innit";
     p1.start = std::chrono::system_clock::now();
-    p1.end = p1.start + std::chrono::days(2);
+    p1.end = p1.start + std::chrono::days(5);
     list::period_list.emplace_back(p1);
     period p2;
     p2.name = "something else";
-    p2.start = std::chrono::system_clock::now() - std::chrono::days(1);
+    p2.start = std::chrono::system_clock::now() - std::chrono::days(4);
     p2.end = p2.start + std::chrono::days(5);
     list::period_list.emplace_back(p2);
     tb_set_output_mode(TB_OUTPUT_NORMAL);
