@@ -3,6 +3,7 @@
 #include "todo.hpp"
 #include <chrono>
 #include <format>
+#include <termios.h>
 #define TB_IMPL
 #include "termbox2.h"
 #include "json.hpp"
@@ -135,6 +136,12 @@ int main(){
             case state::CALENDAR:
                 if (ev.ch == 'q'){
                     running = false;
+                }
+                if (ev.ch == 'h' or ev.key == TB_KEY_ARROW_LEFT){
+                    cal.move_focus(-1);
+                }
+                if (ev.ch == 'l' or ev.key ==TB_KEY_ARROW_RIGHT ){
+                    cal.move_focus(1);
                 }
             default:
                 if (ev.ch == 'q'){
