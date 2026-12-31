@@ -61,25 +61,42 @@ void calendar::render(){
             tb_height() - 1, TB_GREEN, days[i], colour ,true);
 
         // Render the todos
-        for (size_t j = 0; j < week_todos[i].size(); j++){
-            int top = draw::middle_y() + 1+ j;
-            // int bottom = draw::middle_y() + 1+ j * 6 +6;
-            const int offset = 2;
-            std::string start_time = Time::to_string_time(week_todos[i][j]->start_time.value());
-            if (week_todos[i][j]->start_time.has_value()){
+        int base = draw::middle_y() + 1;
+        int todo_counter = 0;
+        if (!week_todos[i].empty()){
+            float last_time = Time::time_to_float(week_todos[i].back()->start_time.value());
+            float first_time = Time::time_to_float(week_todos[i].front()->start_time.value());
+            for (size_t j = 0; j +floor(first_time) <= last_time; j+=1){
+                //Also print the nice times
+                float current_todo_time = Time::time_to_float(week_todos[i][todo_counter]->start_time.value());
+                float current_time = j + floor(first_time);
 
-            tb_set_cell(x1 + 1, top, 0x25CF, TB_DEFAULT, TB_DEFAULT);
-            tb_print(
-                x1 + offset + 1,
-                top,
-                TB_DEFAULT,
-                TB_DEFAULT,
-                std::format("{} {}", start_time, week_todos[i][j]->name).c_str()
-            );
+                int current_y = base + j;
+
+                if (current_time/10 >= 1){
+                    tb_print(x1+2, current_y, TB_DEFAULT | TB_DIM |TB_ITALIC, TB_DEFAULT, std::format("―― {}:00 ――",current_time).c_str());
+                }
+                else{
+                    tb_print(x1+2, current_y, TB_DEFAULT | TB_DIM |TB_ITALIC, TB_DEFAULT, std::format("―― 0{}:00 ――",current_time).c_str());
+                }
+
+                std::string current_formatted_time = Time::to_string_time(week_todos[i][todo_counter]->start_time.value());
+               if (current_todo_time >= current_time and current_todo_time < current_time + 1) {
+                   tb_print(
+                       x1 + 1,
+                       current_y+1,
+                       TB_DEFAULT,
+                       TB_DEFAULT,
+                       std::format("● {} {}", current_formatted_time, week_todos[i][todo_counter]->name).c_str()
+                   );
+                   base++;
+                   todo_counter++;
+               }
             }
         }
     }
 
+    // Do time periods
     for (int i = 0; i < list::period_list.size(); i++){
         period& p =list::period_list[i];
         int weekday_start = Time::day_from_date(p.start);

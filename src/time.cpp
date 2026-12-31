@@ -62,4 +62,11 @@ namespace Time {
 
         return tp;
     }
+    float time_to_float(std::chrono::system_clock::time_point tp){
+        std::chrono::zoned_time local_tz{std::chrono::current_zone(), tp};
+        auto local_tp = local_tz.get_local_time();
+        auto local_midnight = std::chrono::floor<std::chrono::days>(local_tp);
+        std::chrono::duration<double, std::ratio<3600>> hours_since_midnight = local_tp - local_midnight;
+        return hours_since_midnight.count();
+    }
 }
