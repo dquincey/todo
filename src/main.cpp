@@ -40,7 +40,7 @@ int main(){
 
     todo_menu todo_display;
 
-    state::current = state::CALENDAR;
+    state::current = state::DAY;
 
     todo_editor editor;
 
@@ -85,8 +85,13 @@ int main(){
             case state::EDITOR:
                 editor.render();
                 break;
+            case state::DAY:
+                cal.render();
+                cal.day_view.render();
+                break;
             case state::CALENDAR:
                 cal.render();
+                break;
             default:
                 break;
         }

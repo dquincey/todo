@@ -12,7 +12,16 @@
 #include "time.hpp"
 #include "todo.hpp"
 namespace draw {
-void draw_square(int x1, int y1, int x2, int y2, int colour, std::optional<std::string> title, int title_colour, bool centered){
+void draw_square(int x1, int y1, int x2, int y2, int colour,
+    std::optional<std::string> title, int title_colour, bool centered, bool fill){
+
+    if (fill == true){
+        for (int i = x1; i <= x2; i++){
+            for (int j = y1; j <= y2; j++){
+                tb_set_cell(i, j,' ', TB_DEFAULT, TB_DEFAULT);
+            }
+        }
+    }
     for (int i = 0; i < x2 - x1; i++) {
         tb_set_cell(i + x1, y1, 0x2500, colour | TB_BOLD, TB_DEFAULT);
         tb_set_cell(i + x1, y2, 0x2500, colour | TB_BOLD, TB_DEFAULT);

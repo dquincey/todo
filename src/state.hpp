@@ -7,6 +7,7 @@ namespace state {
         TODO_LIST,
         EDITOR,
         CALENDAR,
+        DAY,
     };
 
     inline state current = MENU;

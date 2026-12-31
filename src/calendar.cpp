@@ -82,6 +82,7 @@ void calendar::render(){
                 }
 
                 std::string current_formatted_time = Time::to_string_time(week_todos[i][todo_counter]->start_time.value());
+                // Actually render the todos
                if (current_todo_time >= current_time and current_todo_time < current_time + 1) {
                    tb_print(
                        x1 + 1,
@@ -124,4 +125,14 @@ void calendar::render(){
 void calendar::move_focus(int change){
     focus += change;
     focus = std::clamp(focus, 0, 6);
+}
+
+void day_editor::render(){
+    draw::draw_square(tb_width() * 1 / 3, tb_height() * 1/8,tb_width() * 2/3 , tb_height() * 7/8,
+        TB_GREEN,
+        "Day view",
+        TB_DEFAULT | TB_BOLD,
+        true,
+        true
+    );
 }
