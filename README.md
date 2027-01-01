@@ -40,6 +40,8 @@ Make sure not to delete the `todo.json` file that will appear in the same direct
 
 This is exclusive to the version 2, but this is very much not finished, so it's _very rough_ and some features that should be aren't there.
 
+<img width="2510" height="1338" alt="image" src="https://github.com/user-attachments/assets/35959176-ab7b-486c-8909-759af089961c" />
+
 The calendar shows you:
  - Time periods
  - Todos with a date attached to them
@@ -50,8 +52,8 @@ What it lacks (at least):
  - A real (tui) way to edit todo's dates and time periods
  - Having todos (events) also have an end time 
  - Showing weeks that aren't the current one
- - Word wrapping (things just get cut off)
-
+ - Word wrapping (things just get cut off. Use it fullscreen for the best experience)
+ 
 ### How to give a todo a time  
 In the `todo.json` file (in ver 2 it's made automatically and should be in the same directory as the executable), go to one of the todos (between the `{}`) add a comma (if there isn't already) and put in 
 
