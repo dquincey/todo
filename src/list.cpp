@@ -38,7 +38,9 @@ namespace list {
             json j;
             j["urgency"] = t.urgency;
             j["name"] = t.name;
-            j["start_time"] = Time::to_string(t.start_time.value());
+            if (t.start_time.has_value()){
+                j["start_time"] = Time::to_string(t.start_time.value());
+            }
 
             json_list_todo.emplace_back(j);
         }
@@ -49,7 +51,9 @@ namespace list {
             todo t;
             t.urgency=j["urgency"];
             t.name=j["name"];
-            t.start_time = Time::from_string(j["start_time"]);
+            if (j.contains("start_time")){
+                t.start_time = Time::from_string(j["start_time"]);
+            }
             todo_list.emplace_back(t);
         }
     }

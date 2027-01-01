@@ -57,7 +57,7 @@ void calendar::render(){
         }
 
         // Render the day
-        int box_colour = i == focus ? TB_YELLOW:TB_GREEN;
+        int box_colour = i == focus ? TB_GREEN:TB_GREEN;
         draw::draw_square(x1, draw::middle_y(), x2,
             tb_height() - 1, box_colour, days[i], colour ,true, true);
 

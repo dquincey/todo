@@ -33,11 +33,12 @@ int main(){
 
     todo_editor editor;
 
-    menu main = menu({"Create TODO", "List TODOs","Quit"}, true, draw::middle_x(), draw::middle_y(), 10, 3);
+    menu main = menu({"Create TODO", "List TODOs","Calendar","Quit"}, true, draw::middle_x(), draw::middle_y(), 10, 3);
 
     main.set_commands({
         [&](){editor.start_editor();},
         [](){state::switch_state(state::TODO_LIST);},
+        [](){state::switch_state(state::CALENDAR);},
         [](){running = false; },
     });
 
@@ -115,8 +116,8 @@ int main(){
                 editor.handle_event(&ev);
                 break;
             case state::CALENDAR:
-                if (ev.ch == 'q'){
-                    running = false;
+                if (ev.ch == 'q' or ev.key == TB_KEY_ESC){
+                    state::switch_state(state::MENU);
                 }
                 if (ev.ch == 'h' or ev.key == TB_KEY_ARROW_LEFT){
                     cal.move_focus(-1);
@@ -124,6 +125,7 @@ int main(){
                 if (ev.ch == 'l' or ev.key ==TB_KEY_ARROW_RIGHT ){
                     cal.move_focus(1);
                 }
+                break;
             default:
                 if (ev.ch == 'q'){
                     running = false;

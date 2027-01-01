@@ -9,7 +9,7 @@ you will be able to use these same controls (and also **TAB**) to do that.
 
 <img width="576" height="312" alt="image" src="https://github.com/user-attachments/assets/f2c212a0-06b4-4a1a-9103-29ab3ec8b324" />
 
-When you start it up, you will be greeted with a menu, where you can "Create TODO", "List TODOs" and "Quit". Quit does what you expect it to.
+When you start it up, you will be greeted with a menu, where you can "Create TODO", "List TODOs" and "Quit" (I'll get to the calendar option later). Quit does what you expect it to.
 
 - When pressing **ENTER** on _Create TODO_ you will be greeted with a screen for the name, urgency and a confirm button. 
 - Type in the name and press **ENTER**.
@@ -35,6 +35,47 @@ To edit one, press enter on the selected todo.
 _That's about it_
 
 Make sure not to delete the `todo.json` file that will appear in the same directory as the executable. That's what holding all your todos. So it's quite important. 
+
+## Calendar (ver 2 only)
+
+This is exclusive to the version 2, but this is very much not finished, so it's _very rough_ and some features that should be aren't there.
+
+The calendar shows you:
+ - Time periods
+ - Todos with a date attached to them
+ - The current time (to the second)
+ - The week and what day it currently is
+
+What it lacks (at least):
+ - A real (tui) way to edit todo's dates and time periods
+ - Having todos (events) also have an end time 
+ - Showing weeks that aren't the current one
+ - Word wrapping (things just get cut off)
+
+### How to give a todo a time  
+In the `todo.json` file (in ver 2 it's made automatically and should be in the same directory as the executable), go to one of the todos (between the `{}`) add a comma (if there isn't already) and put in 
+
+```
+"start_time": "<a viable time string>",
+```
+
+A viable time string would look like this: `30-12-2026 13:19:45` (in quotes of course)
+It's in `%d-%m-%Y %H:%M:%S` format if that means anything to you. Namely put the day before the year and include the seconds. 
+Save the file and it should appear in the calendar if it's within this week
+
+### How to declare time periods  
+
+Somewhat like before, go to `period.json` and typing in 
+```
+    {
+		"name": "<choose a name>",
+		"start": "<time string like before>",
+		"end": "<time string like before>"
+    },
+```
+in between the `[]` and you should be able to see it in the calendar view after saving. 
+
+_If it crashes with something about a parse error, it's not valid json_
 
 # Installation
 _This will only work with linux_
