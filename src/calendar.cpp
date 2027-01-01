@@ -2,6 +2,7 @@
 #include "draw.hpp"
 #include <algorithm>
 #include <chrono>
+#include <format>
 #include <print>
 #include "time.hpp"
 #include "files.hpp"
@@ -12,13 +13,24 @@
 
 void calendar::render(){
     draw::draw_centered_text(Time::to_string(std::chrono::system_clock::now()), 1, TB_DEFAULT | TB_DIM, TB_DEFAULT);
-    std::array<std::string, 7> days =
-        {"Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"};
 
+    std::array<std::string, 7> days =
+        {
+            "Mon",
+            "Tue",
+            "Wed",
+            "Thu",
+            "Fri",
+            "Sat",
+            "Sun"
+        };
+
+    for (int i = 0; i < 7; i++){
+        days[i] += std::format(" {}", Time::get_weekday_date(i));
+    }
     int day_distance = round(tb_width() / 7.0);
 
     std::array<int,7> middles;
-
 
     //Put the todos into the weeks
     std::array<std::vector<todo*>, 7> week_todos;

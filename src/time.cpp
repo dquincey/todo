@@ -94,4 +94,36 @@ namespace Time {
         }
         return return_vector;
     }
+    const int monday_date(){
+        using namespace std::chrono;
+
+        zoned_time zt{current_zone(), system_clock::now()};
+        local_days today = floor<days>(zt.get_local_time());
+
+        local_days this_monday = today - (weekday{today} - Monday);
+
+        year_month_day ymd{this_monday};
+        return static_cast<int>(static_cast<unsigned>(ymd.day()));
+    }
+    const int get_weekday_date(int day){
+        using namespace std::chrono;
+
+        zoned_time zt{current_zone(), system_clock::now()};
+        local_days today = floor<days>(zt.get_local_time());
+        local_days monday = today - (weekday{today} - Monday);
+
+        std::array<int, 7> week;
+
+        for (int i = 0; i < 7; ++i) {
+            local_days current = monday + days{i};
+            year_month_day ymd{current};
+
+            int day_int = static_cast<int>(static_cast<unsigned>(ymd.day()));
+
+            week[i] = day_int;
+        }
+
+        return week[day];
+
+    }
 }

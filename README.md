@@ -46,7 +46,7 @@ The calendar shows you:
  - Time periods
  - Todos with a date attached to them
  - The current time (to the second)
- - The week and what day it currently is
+ - The week and what day it currently is (with the date)
 
 What it lacks (at least):
  - A real (tui) way to edit todo's dates and time periods
