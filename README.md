@@ -85,7 +85,7 @@ _This will only work with linux_
 -    Then you can run `cd ~/Downloads/` To get into the downloads
 -    Run `chmod +x todo`
 
-**BEFORE STARTING IT** make sure to create a **todo.json** file in the same directory as the executable and put empty square brackets inside. _[]_ or else it'll crash before starting.
+**BEFORE STARTING IT** if you're on v0.1 make sure to create a **todo.json** file in the same directory as the executable and put empty square brackets inside. _[]_ or else it'll crash before starting.
 
 You can now run it with `./todo`
 
