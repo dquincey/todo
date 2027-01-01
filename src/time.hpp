@@ -11,4 +11,7 @@ namespace Time {
     bool is_in_current_week(std::chrono::system_clock::time_point tp);
     std::string to_string_time(const std::chrono::system_clock::time_point& tp);
     float time_to_float(std::chrono::system_clock::time_point tp);
+    const std::chrono::year_month_day get_current_ymd();
+    const std::vector<std::string> get_months();
+    const std::vector<std::string> get_days_for_month(int month, int year = static_cast<int>(get_current_ymd().year()));
 }

@@ -29,7 +29,7 @@ int main(){
 
     todo_menu todo_display;
 
-    state::current = state::CALENDAR;
+    state::current = state::MENU;
 
     todo_editor editor;
 

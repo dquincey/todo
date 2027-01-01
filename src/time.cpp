@@ -6,6 +6,7 @@
 #include <iomanip>
 #include <sstream>
 #include <string>
+#include <vector>
 namespace Time {
     int current_day(){
         auto now = std::chrono::system_clock::now();
@@ -68,5 +69,29 @@ namespace Time {
         auto local_midnight = std::chrono::floor<std::chrono::days>(local_tp);
         std::chrono::duration<double, std::ratio<3600>> hours_since_midnight = local_tp - local_midnight;
         return hours_since_midnight.count();
+    }
+    const std::chrono::year_month_day get_current_ymd(){
+        using namespace std::chrono;
+
+        const zoned_time local_now{current_zone(), system_clock::now()};
+        const auto local_today = floor<days>(local_now.get_local_time());
+        const year_month_day ymd{local_today};
+        return ymd;
+    }
+    const std::vector<std::string> get_days_for_month(int month, int year){
+        std::chrono::year_month_day_last ymdl {std::chrono::year(year)/ std::chrono::month(month)/std::chrono::last};
+        int day_num = static_cast<unsigned>(ymdl.day());
+        std::vector<std::string> return_vector;
+        for (int i = 1; i <= day_num; i++){
+            return_vector.emplace_back(std::to_string(i));
+        }
+        return return_vector;
+    }
+    const std::vector<std::string> get_months(){
+        std::vector<std::string> return_vector;
+        for (int i = 1; i <= 12; i++){
+            return_vector.emplace_back(std::to_string(i));
+        }
+        return return_vector;
     }
 }

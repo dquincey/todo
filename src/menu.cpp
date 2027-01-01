@@ -94,9 +94,6 @@ void typing_box::render(){
     if (typing){
         tb_set_cursor(start_x + cursor_x, start_y + cursor_y + 1);
     }
-    else{
-        tb_hide_cursor();
-    }
 }
 
 void typing_box::clear(){text.clear(); paragraph.clear(); paragraph.emplace_back("");cursor_to_end();};

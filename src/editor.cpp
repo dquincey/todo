@@ -14,16 +14,19 @@ void todo_editor::render(){
     name_box.render();
     confirm_button.set_position(draw::middle_x(), urgency_box.pos_plus_height() + 2);
     confirm_button.render();
+    day_box.render();
+    month_box.render();
+    year_box.render();
 }
 
 void todo_editor::change_focus(int change){
     focus += change;
-    focus = std::clamp(focus, 0, 2);
+    focus = std::clamp(focus, 0, 5);
     enable_to_focus();
 }
 void todo_editor::cycle_focus(int change){
     focus += change;
-    focus = (3 + (focus % 3)) % 3;
+    focus = (5 + (focus % 5)) % 5;
     enable_to_focus();
 }
 
@@ -99,9 +102,6 @@ void todo_editor::handle_event(tb_event *ev){
             if (ev->key == TB_KEY_ESC and urgency_box.get_open() == true){
                 urgency_box.get_open() = false;
             }
-            if (ev->ch == 'q' and name_box.is_typing() == false){
-                state::current = state::MENU;
-            }
             break;
 
         case CONFIRM_BUTTON:
@@ -124,6 +124,111 @@ void todo_editor::handle_event(tb_event *ev){
                 state::current = state::MENU;
             }
             break;
+        case DAY_BOX:
+
+            if (ev->key == TB_KEY_TAB){
+                cycle_focus(1);
+            }
+            if (ev->ch == 'j'){
+                if (day_box.get_open() == true){
+                    day_box.change_focus(1);
+                }
+                else {
+                    change_focus(1);
+                }
+            }
+            if (ev->ch == 'k'){
+                if (day_box.get_open() == true){
+                    day_box.change_focus(-1);
+                }
+                else{
+                    change_focus(-1);
+                }
+            }
+            if (ev->key == TB_KEY_ENTER){
+                day_box.toggle();
+                if (urgency_box.get_open() == false){
+                    change_focus(1);
+                }
+            }
+            if (ev->key == TB_KEY_ESC and day_box.get_open() == false){
+                state::current = state::MENU;
+            }
+            if (ev->key == TB_KEY_ESC and day_box.get_open() == true){
+                day_box.get_open() = false;
+            }
+            break;
+        case MONTH_BOX:
+            if (ev->key == TB_KEY_TAB){
+                cycle_focus(1);
+            }
+            if (ev->ch == 'j'){
+                if (month_box.get_open() == true){
+                    month_box.change_focus(1);
+                }
+                else {
+                    change_focus(1);
+                }
+            }
+            if (ev->ch == 'k'){
+                if (month_box.get_open() == true){
+                    month_box.change_focus(-1);
+                }
+                else{
+                    change_focus(-1);
+                }
+            }
+            if (ev->key == TB_KEY_ENTER){
+                month_box.toggle();
+                if (month_box.get_open() == false){
+                    change_focus(1);
+                }
+            }
+            if (ev->key == TB_KEY_ESC and month_box.get_open() == false){
+                state::current = state::MENU;
+            }
+            if (ev->key == TB_KEY_ESC and month_box.get_open() == true){
+                month_box.get_open() = false;
+            }
+            break;
+        case YEAR_BOX:
+            if (ev->ch == 'q' and year_box.is_typing() == false){
+                state::current = state::MENU;
+            }
+            if (ev->ch == 'j' and year_box.is_typing() == false){
+                change_focus(1);
+            }
+            if (ev->key == TB_KEY_ESC and year_box.is_typing() == false){
+                state::current = state::MENU;
+            }
+            if (ev->key == TB_KEY_ESC and year_box.is_typing()){
+                year_box.toggle_typing();
+            }
+            if (ev->ch == 'k' and year_box.is_typing() == false){
+                change_focus(-1);
+            }
+            if (ev->key == TB_KEY_ENTER){
+                year_box.toggle_typing();
+                if (year_box.is_typing() == false){
+                    change_focus(1);
+                }
+            }
+            if (ev->key == TB_KEY_TAB){
+                cycle_focus(1);
+            }
+            if (ev->key == TB_KEY_BACKSPACE or ev->key == TB_KEY_BACKSPACE2){
+                year_box.backspace();
+            }
+            if (ev->key == TB_KEY_ARROW_LEFT){
+                year_box.move_cursor(-1, 0);
+            }
+            if (ev->key == TB_KEY_ARROW_RIGHT){
+                year_box.move_cursor(1, 0);
+            }
+            if (ev->ch != 0){
+                year_box.insert_character(ev->ch);
+            }
+            break;
         default:
             focus = 0;
             break;
@@ -132,26 +237,62 @@ void todo_editor::handle_event(tb_event *ev){
 
 void todo_editor::enable_to_focus(){
     switch(focus){
-       case NAME_BOX:
-           name_box.enabled = true;
-           urgency_box.enabled = false;
-           confirm_button.enabled = false;
-           break;
-       case URGENCY_BOX:
-           name_box.enabled = false;
-           urgency_box.enabled = true;
-           confirm_button.enabled = false;
-           break;
-       case CONFIRM_BUTTON:
-           name_box.enabled = false;
-           urgency_box.enabled = false;
-           confirm_button.enabled = true;
-           break;
+        case NAME_BOX:
+            name_box.enabled = true;
+            urgency_box.enabled = false;
+            confirm_button.enabled = false;
+            day_box.enabled = false;
+            month_box.enabled = false;
+            year_box.enabled = false;
+            break;
+        case URGENCY_BOX:
+            name_box.enabled = false;
+            urgency_box.enabled = true;
+            confirm_button.enabled = false;
+            day_box.enabled = false;
+            month_box.enabled = false;
+            year_box.enabled = false;
+            break;
+        case CONFIRM_BUTTON:
+            name_box.enabled = false;
+            urgency_box.enabled = false;
+            confirm_button.enabled = true;
+            day_box.enabled = false;
+            month_box.enabled = false;
+            year_box.enabled = false;
+            break;
+        case DAY_BOX:
+            name_box.enabled = false;
+            urgency_box.enabled = false;
+            confirm_button.enabled = false;
+            day_box.enabled = true;
+            month_box.enabled = false;
+            year_box.enabled = false;
+            break;
+        case MONTH_BOX:
+            name_box.enabled = false;
+            urgency_box.enabled = false;
+            confirm_button.enabled = false;
+            day_box.enabled = false;
+            month_box.enabled = true;
+            year_box.enabled = false;
+            break;
+        case YEAR_BOX:
+            name_box.enabled = false;
+            urgency_box.enabled = false;
+            confirm_button.enabled = false;
+            day_box.enabled = false;
+            month_box.enabled = false;
+            year_box.enabled = true;
+            break;
     }
 }
 void todo_editor::start_editor(std::optional<int> todo_index){
     urgency_box.clear();
     name_box.clear();
+    day_box.clear();
+    month_box.clear();
+    year_box.clear();
     focus = 0;
     enable_to_focus();
     if (todo_index.has_value()){
