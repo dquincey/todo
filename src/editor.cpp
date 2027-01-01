@@ -178,5 +178,5 @@ void todo_editor::confirm(){
     else if (current_mode == mode::EDITING){
         list::todo_list[editing_index] = t;
     }
-    files::write_todo();
+    files::write_todos();
 }

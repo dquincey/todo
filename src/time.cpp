@@ -50,11 +50,11 @@ namespace Time {
         return std::format("{:%H:%M}", local);
     }
 
-    auto from_string(const std::string& str){
+    std::chrono::system_clock::time_point from_string(const std::string& str){
         std::chrono::sys_seconds tp;
         std::istringstream iss(str);
 
-        iss >> std::chrono::parse("%d-%m-%YT%H:%M:%S", tp);
+        iss >> std::chrono::parse("%d-%m-%Y %H:%M:%S", tp);
 
         if (iss.fail()){
             throw std::runtime_error("Invalid date/time");

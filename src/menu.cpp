@@ -343,7 +343,7 @@ const int& todo_menu::get_focus(){
 
 void todo_menu::delete_todo(){
     list::todo_list.erase(list::todo_list.begin() + focus);
-    files::write_todo();
+    files::write_todos();
     change_focus(-1);
 }
 void button::render(){

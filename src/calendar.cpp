@@ -59,7 +59,7 @@ void calendar::render(){
         // Render the day
         int box_colour = i == focus ? TB_YELLOW:TB_GREEN;
         draw::draw_square(x1, draw::middle_y(), x2,
-            tb_height() - 1, box_colour, days[i], colour ,true);
+            tb_height() - 1, box_colour, days[i], colour ,true, true);
 
         // Render the todos
         int base = draw::middle_y() + 1;
